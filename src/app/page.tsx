@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
+import { TwoPersonReleaseDiagram } from "@/components/plotter/illustrations";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardPanel,
@@ -13,32 +12,32 @@ import {
 export default function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <main className="mx-auto flex max-w-lg flex-col gap-8 px-6 py-16 sm:py-24">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline">For organizations</Badge>
-          <Badge variant="secondary">Canada-first</Badge>
-        </div>
+      <main className="mx-auto flex max-w-xl flex-col gap-8 px-6 py-16 sm:py-24">
+        <p className="font-heading text-lg font-semibold">SupplyChek</p>
 
         <div className="space-y-4">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Check the request before the dock moves.
           </h1>
           <p className="text-lg text-muted-foreground">
-            Organizations write a supply-chain request in a sealed thread, call
-            the number already on file, and require two different people to
-            confirm it with a passkey before anyone acts.
+            Log supply-chain change requests, confirm them on the phone number
+            already on file, and require two passkey approvals before anyone
+            acts.
           </p>
         </div>
 
+        <figure className="overflow-hidden rounded-xl border bg-card/50 px-2 py-2 sm:px-4">
+          <TwoPersonReleaseDiagram className="mx-auto max-w-[560px]" />
+        </figure>
+
         <Card>
           <CardHeader>
-            <CardTitle>Three steps that stay the same</CardTitle>
-            <CardDescription>Plain language on purpose.</CardDescription>
+            <CardTitle>How it works</CardTitle>
           </CardHeader>
           <CardPanel className="space-y-3 text-base">
-            <p>Write it in the sealed thread.</p>
-            <p>Call the number already on file.</p>
-            <p>Two different people confirm with a passkey.</p>
+            <p>1. Log the change request.</p>
+            <p>2. Call the number already on file.</p>
+            <p>3. Two different people approve with a passkey.</p>
           </CardPanel>
           <CardFooter>
             <Button render={<Link href="/sign-in" />} size="lg">
@@ -48,7 +47,8 @@ export default function Home() {
         </Card>
 
         <p className="text-center text-xs text-muted-foreground">
-          SupplyChek attestation — not a government certification
+          SupplyChek is a private verification service, not a government
+          certification.
         </p>
       </main>
     </div>

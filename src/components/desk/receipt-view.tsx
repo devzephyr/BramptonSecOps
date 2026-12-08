@@ -4,7 +4,8 @@ import { referenceCode } from "@/lib/reference";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { ReceiptUnverifiedCompact } from "@/components/plotter/illustrations";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
 import { CopyButton } from "@/components/desk/copy-button";
 import { roleTitle, useI18n } from "@/lib/i18n";
@@ -29,6 +30,9 @@ export function ReceiptView() {
     return (
       <Empty>
         <EmptyHeader>
+          <EmptyMedia>
+            <ReceiptUnverifiedCompact />
+          </EmptyMedia>
           <EmptyTitle>{t.noPartnerPage}</EmptyTitle>
           <EmptyDescription>{t.noPartnerPageBody}</EmptyDescription>
         </EmptyHeader>

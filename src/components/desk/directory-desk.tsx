@@ -4,7 +4,8 @@ import { useState, type FormEvent } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { QueueClearCompact } from "@/components/plotter/illustrations";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toastManager } from "@/components/ui/toast";
@@ -80,6 +81,9 @@ export function DirectoryDesk() {
           {desk.contacts.length === 0 ? (
             <Empty>
               <EmptyHeader>
+                <EmptyMedia>
+                  <QueueClearCompact />
+                </EmptyMedia>
                 <EmptyTitle>{t.emptyDirectory}</EmptyTitle>
                 <EmptyDescription>{t.emptyDirectoryManager}</EmptyDescription>
               </EmptyHeader>

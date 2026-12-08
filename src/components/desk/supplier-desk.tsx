@@ -14,7 +14,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { QueueClearCompact } from "@/components/plotter/illustrations";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { CallLink } from "@/components/desk/call-link";
@@ -154,6 +155,9 @@ export function SupplierDesk() {
     return (
       <Empty>
         <EmptyHeader>
+          <EmptyMedia>
+            <QueueClearCompact />
+          </EmptyMedia>
           <EmptyTitle>{t.emptyDirectory}</EmptyTitle>
           <EmptyDescription>
             {desk.user.role === "supplier" ? t.emptyDirectorySupplier : t.emptyDirectoryManager}

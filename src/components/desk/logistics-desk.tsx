@@ -1,7 +1,8 @@
 "use client";
 
 import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { QueueClearCompact } from "@/components/plotter/illustrations";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { CaseCeremony } from "@/components/desk/case-ceremony";
@@ -56,6 +57,9 @@ export function LogisticsDesk() {
             ) : desk.cases.length === 0 ? (
               <Empty>
                 <EmptyHeader>
+                  <EmptyMedia>
+                    <QueueClearCompact />
+                  </EmptyMedia>
                   <EmptyTitle>{t.empty}</EmptyTitle>
                   <EmptyDescription>{t.emptyManager}</EmptyDescription>
                 </EmptyHeader>

@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogDescription, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "@/components/ui/dialog";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { QueueClearCompact } from "@/components/plotter/illustrations";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
 import { DriverAvatar } from "@/components/desk/driver-avatar";
@@ -268,6 +269,9 @@ export function FleetDesk() {
       ) : fleet.drivers.length === 0 ? (
         <Empty>
           <EmptyHeader>
+            <EmptyMedia>
+              <QueueClearCompact />
+            </EmptyMedia>
             <EmptyTitle>{t.empty}</EmptyTitle>
             <EmptyDescription>{t.noDrivers}</EmptyDescription>
           </EmptyHeader>

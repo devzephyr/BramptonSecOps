@@ -18,7 +18,8 @@ import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/compo
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckboxGroup } from "@/components/ui/checkbox-group";
 import { Dialog, DialogDescription, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "@/components/ui/dialog";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { QueueClearCompact } from "@/components/plotter/illustrations";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -97,6 +98,9 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
     return (
       <Empty>
         <EmptyHeader>
+          <EmptyMedia>
+            <QueueClearCompact />
+          </EmptyMedia>
           <EmptyTitle>{t.noRequestOpen}</EmptyTitle>
           <EmptyDescription>{t.pickFromBoard}</EmptyDescription>
         </EmptyHeader>
