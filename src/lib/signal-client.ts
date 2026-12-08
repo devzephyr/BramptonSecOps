@@ -52,9 +52,33 @@ function lsKey(userId: string, key: string) {
   return `signal:${userId}:${key}`;
 }
 
+function safeGet(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSet(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Storage may be unavailable or full (e.g. private browsing).
+  }
+}
+
+function safeRemove(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore storage removal errors.
+  }
+}
+
 function readJson(userId: string, key: string): Record<string, string> {
   try {
-    return JSON.parse(window.localStorage.getItem(lsKey(userId, key)) ?? "{}") as Record<
+    return JSON.parse(safeGet(lsKey(userId, key)) ?? "{}") as Record<
       string,
       string
     >;
@@ -64,21 +88,25 @@ function readJson(userId: string, key: string): Record<string, string> {
 }
 
 function writeJson(userId: string, key: string, value: Record<string, string>) {
-  window.localStorage.setItem(lsKey(userId, key), JSON.stringify(value));
+  safeSet(lsKey(userId, key), JSON.stringify(value));
 }
 
 class BrowserSignalStore implements StorageType {
   constructor(private userId: string) {}
 
   async getIdentityKeyPair(): Promise<KeyPairType | undefined> {
-    const raw = window.localStorage.getItem(lsKey(this.userId, "identity"));
+    const raw = safeGet(lsKey(this.userId, "identity"));
     if (!raw) return undefined;
-    const row = JSON.parse(raw) as { pub: string; priv: string };
-    return { pubKey: b64decode(row.pub), privKey: b64decode(row.priv) };
+    try {
+      const row = JSON.parse(raw) as { pub: string; priv: string };
+      return { pubKey: b64decode(row.pub), privKey: b64decode(row.priv) };
+    } catch {
+      return undefined;
+    }
   }
 
   async getLocalRegistrationId(): Promise<number | undefined> {
-    const raw = window.localStorage.getItem(lsKey(this.userId, "registrationId"));
+    const raw = safeGet(lsKey(this.userId, "registrationId"));
     return raw ? Number(raw) : undefined;
   }
 
@@ -88,14 +116,15 @@ class BrowserSignalStore implements StorageType {
 
   async saveIdentity(encodedAddress: string, publicKey: ArrayBuffer): Promise<boolean> {
     const known = readJson(this.userId, "identities");
-    const name = encodedAddress.split(".")[0];
+    // Key by full address (userId.deviceId) so a peer with multiple devices
+    // does not trigger false safety-number change warnings.
     const next = b64encode(publicKey);
-    const changed = known[name] !== undefined && known[name] !== next;
-    known[name] = next;
+    const changed = known[encodedAddress] !== undefined && known[encodedAddress] !== next;
+    known[encodedAddress] = next;
     writeJson(this.userId, "identities", known);
     if (changed) {
       const flags = readJson(this.userId, "changed");
-      flags[name] = "1";
+      flags[encodedAddress] = "1";
       writeJson(this.userId, "changed", flags);
     }
     return false;
@@ -161,12 +190,12 @@ function storeFor(userId: string) {
 }
 
 export function hasSignalIdentity(userId: string): boolean {
-  return window.localStorage.getItem(lsKey(userId, "identity")) !== null;
+  return safeGet(lsKey(userId, "identity")) !== null;
 }
 
 export function resetSignalKeys(userId: string): void {
   for (const key of ["identity", "registrationId", "prekeys", "signed", "sessions", "identities", "changed"]) {
-    window.localStorage.removeItem(lsKey(userId, key));
+    safeRemove(lsKey(userId, key));
   }
   inFlight.delete(userId);
 }
@@ -231,14 +260,14 @@ async function publishKeys(userId: string): Promise<void> {
   const store = storeFor(userId);
   await store.storeSignedPreKey(signed.keyId, signed.keyPair);
   for (const pair of pairs) await store.storePreKey(pair.keyId, pair.keyPair);
-  window.localStorage.setItem(
+  safeSet(
     lsKey(userId, "identity"),
     JSON.stringify({
       pub: b64encode(identity.pubKey as ArrayBuffer),
       priv: b64encode(identity.privKey as ArrayBuffer),
     }),
   );
-  window.localStorage.setItem(lsKey(userId, "registrationId"), String(registrationId));
+  safeSet(lsKey(userId, "registrationId"), String(registrationId));
 }
 
 export type PeerDevice = {
@@ -341,7 +370,10 @@ export function cachePlaintext(userId: string, messageId: string, text: string):
 }
 
 export function peerKeyChanged(userId: string, peerUserId: string): boolean {
-  return readJson(userId, "changed")[peerUserId] === "1";
+  const flags = readJson(userId, "changed");
+  if (flags[peerUserId] === "1") return true;
+  const prefix = `${peerUserId}.`;
+  return Object.entries(flags).some(([key, val]) => key.startsWith(prefix) && val === "1");
 }
 
 export async function fingerprintFor(

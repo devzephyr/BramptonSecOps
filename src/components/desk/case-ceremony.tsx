@@ -21,6 +21,7 @@ import { Dialog, DialogDescription, DialogHeader, DialogPanel, DialogPopup, Dial
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
 import { caseStatusTitle, fieldTitle, flagTitle, jevTitle, roleTitle, useI18n } from "@/lib/i18n";
 import { flagKey, REMINDER_CODES } from "@/lib/flags";
@@ -44,6 +45,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
   const [hashOk, setHashOk] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
   const [signing, setSigning] = useState(false);
+  const [revoking, setRevoking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const canonical = item?.canonical ?? "";
   const storedHash = item?.payloadHash ?? "";
@@ -83,6 +85,15 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
   }, [canonical, storedHash]);
 
   if (!item) {
+    if (!desk.ready && desk.caseId) {
+      return (
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-44 w-full" />
+          <Skeleton className="h-44 w-full" />
+        </div>
+      );
+    }
     return (
       <Empty>
         <EmptyHeader>
@@ -99,6 +110,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
   const done = Math.min(item.approvals.length, needed);
   const approved = item.status === "fully_approved";
   const iApproved = item.approvals.some((approval) => approval.userId === desk.user.id);
+  const iCreated = item.createdById === desk.user.id;
   // Once anyone has approved, the call record is part of what they approved; the server refuses edits.
   const callLocked = item.approvals.length > 0;
   const warnings = item.flags.filter((flag) => !REMINDER_CODES.includes(flag.code));
@@ -123,6 +135,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
   }
 
   async function openReview() {
+    if (saving || signing) return;
     if (await saveNote()) {
       setReviewed(false);
       setOpen(true);
@@ -130,6 +143,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
   }
 
   async function sign() {
+    if (signing) return;
     setSigning(true);
     const failure = await desk.approve(caseId);
     setSigning(false);
@@ -143,7 +157,10 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
   }
 
   async function revoke() {
+    if (revoking) return;
+    setRevoking(true);
     const failure = await desk.revoke(caseId);
+    setRevoking(false);
     if (failure) setError(failure);
     else back();
   }
@@ -260,8 +277,8 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
               <div className="flex flex-col gap-2 text-sm">
                 {Object.entries(item.onFile).map(([key, value]) => (
                   <div key={key} className="flex justify-between gap-3">
-                    <span className="text-muted-foreground">{fieldTitle(key, t)}</span>
-                    <span className="font-mono">{value}</span>
+                    <span className="shrink-0 text-muted-foreground">{fieldTitle(key, t)}</span>
+                    <span className="min-w-0 break-all text-right font-mono">{value}</span>
                   </div>
                 ))}
               </div>
@@ -275,8 +292,8 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
                   const changed = item.onFile[key] && item.onFile[key] !== value;
                   return (
                     <div key={key} className="flex justify-between gap-3">
-                      <span className="text-muted-foreground">{fieldTitle(key, t)}</span>
-                      <span className={`font-mono ${changed ? "bg-destructive/15 text-destructive-foreground" : ""}`}>
+                      <span className="shrink-0 text-muted-foreground">{fieldTitle(key, t)}</span>
+                      <span className={`min-w-0 break-all text-right font-mono ${changed ? "bg-destructive/15 text-destructive-foreground" : ""}`}>
                         {value}
                       </span>
                     </div>
@@ -320,7 +337,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
               onChange={(event) => setNote(event.target.value)}
               onBlur={() => void (callLocked ? undefined : saveNote())}
             />
-            {!iApproved && (
+            {!iApproved && !iCreated && (
               <Button className="mt-3" size="lg" disabled={!ready || saving} onClick={() => void openReview()}>
                 {t.reviewBytes}
               </Button>

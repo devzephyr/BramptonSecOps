@@ -1300,24 +1300,31 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 function readStoredLang(): Lang {
   if (typeof window === "undefined") return "en";
-  const stored = localStorage.getItem(STORAGE_KEY);
-  return stored === "fr" ? "fr" : "en";
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored === "fr" ? "fr" : "en";
+  } catch {
+    return "en";
+  }
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
 
   useEffect(() => {
-    setLangState(readStoredLang());
+    const stored = readStoredLang();
+    setLangState(stored);
+    document.documentElement.lang = stored;
   }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    localStorage.setItem(STORAGE_KEY, lang);
-  }, [lang]);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
+    document.documentElement.lang = next;
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors in restricted environments.
+    }
   }, []);
 
   const value = useMemo(

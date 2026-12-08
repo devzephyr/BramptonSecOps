@@ -36,10 +36,20 @@ export function DeskShell({
               {t.signedInAs} {user.name} · {roleTitle(user.role, t)}
             </p>
           </div>
-          <Button size="sm" variant={lang === "en" ? "default" : "outline"} onClick={() => setLang("en")}>
+          <Button
+            size="sm"
+            variant={lang === "en" ? "default" : "outline"}
+            aria-pressed={lang === "en"}
+            onClick={() => setLang("en")}
+          >
             EN
           </Button>
-          <Button size="sm" variant={lang === "fr" ? "default" : "outline"} onClick={() => setLang("fr")}>
+          <Button
+            size="sm"
+            variant={lang === "fr" ? "default" : "outline"}
+            aria-pressed={lang === "fr"}
+            onClick={() => setLang("fr")}
+          >
             FR
           </Button>
           <ThemeToggle />

@@ -17,7 +17,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
       title={copied ? t.copied : `${t.copy}: ${label}`}
       onClick={() => void copy(text).catch(() => undefined)}
     >
-      {copied ? <CheckIcon /> : <CopyIcon />}
+      {copied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
       {copied ? t.copied : t.copy}
     </Button>
   );

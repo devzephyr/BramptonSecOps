@@ -28,15 +28,28 @@ export function DutyPanel({ driverId, activeLoadId }: { driverId: string; active
   const [error, setError] = useState<string | null>(null);
   const [showLog, setShowLog] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
+  const mountedRef = useRef(true);
 
   const refresh = useCallback(async () => {
-    setLog(await fetchDutyLog(driverId, 1));
+    const next = await fetchDutyLog(driverId, 1);
+    if (mountedRef.current && next) setLog(next);
   }, [driverId]);
 
   useEffect(() => {
+    mountedRef.current = true;
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 30000);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 30000);
+    const onVisible = () => {
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      mountedRef.current = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [refresh]);
 
   async function change(status: DutyStatusName) {

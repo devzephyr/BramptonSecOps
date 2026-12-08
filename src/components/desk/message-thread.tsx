@@ -1,7 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
@@ -64,6 +74,15 @@ export function MessageThread({ caseId, userId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [fingerprints, setFingerprints] = useState<Record<string, string>>({});
   const [people, setPeople] = useState<Participant[]>([]);
+  const mountedRef = useRef(true);
+  // Serialize Signal ratchet operations so concurrent polls and sends cannot corrupt sessions.
+  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
+
+  const serialize = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+    const run = queueRef.current.then(task, task);
+    queueRef.current = run.then(() => undefined, () => undefined);
+    return run;
+  }, []);
 
   const heal = useCallback(async (peers: Participant[]) => {
     const self = peers.find((peer) => peer.userId === userId);
@@ -121,49 +140,68 @@ export function MessageThread({ caseId, userId }: Props) {
         }
         out.push({ ...row, text, unlockError: text === null ? (unlockError ?? "No sender device worked") : undefined });
       }
-      setMessages(out);
+      if (mountedRef.current) setMessages(out);
     },
     [userId],
   );
 
-  const refresh = useCallback(async () => {
-    try {
-      await ensureSignalKeys(userId);
-      const [rows, peers] = await Promise.all([fetchMessages(caseId), fetchPeers(caseId)]);
-      await heal(peers);
-      await decryptAll(rows, peers);
-      setPeople(peers);
-      const fps: Record<string, string> = {};
-      for (const peer of peers) {
-        if (peer.userId === userId) continue;
-        for (const device of peer.devices) {
-          try {
-            fps[`${peer.userId}.${device.deviceId}`] = await fingerprintFor(
-              userId,
-              `${peer.userId}.${device.deviceId}`,
-              device.identityKey,
-            );
-          } catch {
-            continue;
+  const refresh = useCallback(
+    () =>
+      serialize(async () => {
+        try {
+          await ensureSignalKeys(userId);
+          const [rows, peers] = await Promise.all([fetchMessages(caseId), fetchPeers(caseId)]);
+          await heal(peers);
+          await decryptAll(rows, peers);
+          if (!mountedRef.current) return;
+          setPeople(peers);
+          const fps: Record<string, string> = {};
+          for (const peer of peers) {
+            if (peer.userId === userId) continue;
+            for (const device of peer.devices) {
+              try {
+                fps[`${peer.userId}.${device.deviceId}`] = await fingerprintFor(
+                  userId,
+                  `${peer.userId}.${device.deviceId}`,
+                  device.identityKey,
+                );
+              } catch {
+                continue;
+              }
+            }
+          }
+          if (mountedRef.current) setFingerprints(fps);
+        } catch (err) {
+          if (mountedRef.current) {
+            setError(err instanceof Error ? err.message : "Could not load messages.");
           }
         }
-      }
-      setFingerprints(fps);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load messages.");
-    }
-  }, [caseId, userId, decryptAll, heal]);
+      }),
+    [caseId, userId, decryptAll, heal, serialize],
+  );
 
   useEffect(() => {
+    mountedRef.current = true;
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 15000);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 15000);
+    const onVisible = () => {
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      mountedRef.current = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [refresh]);
 
   async function resetDevice() {
-    if (!window.confirm(t.resetKeysConfirm)) return;
-    resetSignalKeys(userId);
-    setMessages([]);
+    await serialize(async () => {
+      resetSignalKeys(userId);
+      if (mountedRef.current) setMessages([]);
+    });
     await refresh();
   }
 
@@ -172,33 +210,40 @@ export function MessageThread({ caseId, userId }: Props) {
     if (!text || busy) return;
     setBusy(true);
     setError(null);
+    let sentOk = false;
     try {
-      await ensureSignalKeys(userId);
-      const peers = await fetchPeers(caseId);
-      await heal(peers);
-      const targets = peers.flatMap((peer) =>
-        peer.devices.map((device) => ({ userId: peer.userId, deviceId: device.deviceId })),
-      );
-      const mine = { userId, deviceId: getDeviceId() };
-      if (!targets.some((row) => row.userId === mine.userId && row.deviceId === mine.deviceId)) {
-        targets.push(mine);
+      await serialize(async () => {
+        await ensureSignalKeys(userId);
+        const peers = await fetchPeers(caseId);
+        await heal(peers);
+        const targets = peers.flatMap((peer) =>
+          peer.devices.map((device) => ({ userId: peer.userId, deviceId: device.deviceId })),
+        );
+        const mine = { userId, deviceId: getDeviceId() };
+        if (!targets.some((row) => row.userId === mine.userId && row.deviceId === mine.deviceId)) {
+          targets.push(mine);
+        }
+        if (targets.length === 0) {
+          if (mountedRef.current) setError(t.noDevices);
+          return;
+        }
+        const envelopes = await encryptForPeers(userId, targets, text);
+        const bodyHash = await sha256Hex(text);
+        const sent = await postMessage(caseId, envelopes, bodyHash);
+        cachePlaintext(userId, sent.id, text);
+        sentOk = true;
+      });
+      if (sentOk && mountedRef.current) {
+        setDraft("");
+        toastManager.add({ type: "success", title: t.toastSent });
+        await refresh();
       }
-      if (targets.length === 0) {
-        setError(t.noDevices);
-        return;
-      }
-      const envelopes = await encryptForPeers(userId, targets, text);
-      const bodyHash = await sha256Hex(text);
-      const sent = await postMessage(caseId, envelopes, bodyHash);
-      cachePlaintext(userId, sent.id, text);
-      setDraft("");
-      toastManager.add({ type: "success", title: t.toastSent });
-      await refresh();
     } catch (err) {
+      if (!mountedRef.current) return;
       if (err instanceof DeskApiError) setError(err.message);
       else setError(err instanceof Error ? err.message : "Could not send message.");
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   }
 
@@ -232,7 +277,7 @@ export function MessageThread({ caseId, userId }: Props) {
               {row.text === null ? (
                 <p className="text-sm text-muted-foreground">{t.lockedMessage}</p>
               ) : (
-                <p className="text-sm whitespace-pre-wrap">{row.text}</p>
+                <p className="break-words text-sm whitespace-pre-wrap">{row.text}</p>
               )}
               <span className="text-[11px] text-muted-foreground">{timeAgo(row.createdAt, t)}</span>
             </div>
@@ -274,9 +319,23 @@ export function MessageThread({ caseId, userId }: Props) {
                 }),
               )}
           </ul>
-          <Button size="sm" variant="ghost" className="mt-2" onClick={() => void resetDevice()}>
-            {t.resetKeys}
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger render={<Button size="sm" variant="ghost" className="mt-2" />}>
+              {t.resetKeys}
+            </AlertDialogTrigger>
+            <AlertDialogPopup>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t.resetKeys}</AlertDialogTitle>
+                <AlertDialogDescription>{t.resetKeysConfirm}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogClose render={<Button variant="ghost" />}>{t.cancel}</AlertDialogClose>
+                <AlertDialogClose render={<Button variant="destructive" />} onClick={() => void resetDevice()}>
+                  {t.resetKeys}
+                </AlertDialogClose>
+              </AlertDialogFooter>
+            </AlertDialogPopup>
+          </AlertDialog>
         </details>
       </CardPanel>
     </Card>

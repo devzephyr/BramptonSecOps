@@ -167,8 +167,6 @@ const ALL_ROLES: Role[] = [
   "driver",
   "receiver",
   "admin",
-  "logistics",
-  "warehouse",
 ];
 
 function audienceForNote(row: ApiNote): Role[] {
@@ -178,7 +176,9 @@ function audienceForNote(row: ApiNote): Role[] {
 
 export async function fetchNotifications(): Promise<Note[]> {
   const res = await fetch("/api/notifications", { credentials: "include" });
-  if (!res.ok) return [];
+  if (!res.ok) {
+    throw new DeskApiError(res.status, await failMessage(res, "Could not load alerts"));
+  }
   const body = (await parseJson(res)) as { notifications?: ApiNote[] } | null;
   return (body?.notifications ?? []).map((row) => ({
     id: row.id,
@@ -436,11 +436,12 @@ export type Fleet = { now: string; drivers: FleetDriver[]; atFacilities: FleetLo
 export async function fetchFleet(): Promise<Fleet | null> {
   const res = await fetch("/api/fleet", { credentials: "include" });
   if (!res.ok) return null;
-  const fleet = (await parseJson(res)) as Fleet;
+  const fleet = (await parseJson(res)) as Fleet | null;
+  if (!fleet || !Array.isArray(fleet.drivers) || !Array.isArray(fleet.atFacilities)) return null;
   const tidy = (load: FleetLoad) => ({ ...load, commodity: cleanCommodity(load.commodity) });
   return {
     ...fleet,
-    drivers: fleet.drivers.map((driver) => ({ ...driver, loads: driver.loads.map(tidy) })),
+    drivers: fleet.drivers.map((driver) => ({ ...driver, loads: (driver.loads ?? []).map(tidy) })),
     atFacilities: fleet.atFacilities.map(tidy),
   };
 }
@@ -457,7 +458,9 @@ export async function markNotificationRead(id: string) {
 
 export async function fetchLoads(): Promise<Load[]> {
   const res = await fetch("/api/loads", { credentials: "include" });
-  if (!res.ok) return [];
+  if (!res.ok) {
+    throw new DeskApiError(res.status, await failMessage(res, "Could not load shipments"));
+  }
   const body = (await parseJson(res)) as { loads?: ApiLoad[] } | null;
   return (body?.loads ?? []).map((row) => ({
     id: row.id,
@@ -808,7 +811,9 @@ export function mapApiCase(row: ApiCase): DeskCase {
 
 export async function fetchCases(): Promise<DeskCase[]> {
   const res = await fetch("/api/verify-cases", { credentials: "include" });
-  if (!res.ok) return [];
+  if (!res.ok) {
+    throw new DeskApiError(res.status, await failMessage(res, "Could not load requests"));
+  }
   const body = (await parseJson(res)) as { cases?: ApiCase[] } | null;
   return (body?.cases ?? []).map(mapApiCase);
 }
@@ -818,7 +823,8 @@ export async function fetchCase(id: string): Promise<DeskCase | null> {
     credentials: "include",
   });
   if (!res.ok) return null;
-  return mapApiCase((await parseJson(res)) as ApiCase);
+  const body = (await parseJson(res)) as ApiCase | null;
+  return body ? mapApiCase(body) : null;
 }
 
 export async function submitCase(input: {
@@ -880,7 +886,9 @@ export type Contact = {
 
 export async function fetchDirectory(): Promise<Contact[]> {
   const res = await fetch("/api/directory", { credentials: "include" });
-  if (!res.ok) return [];
+  if (!res.ok) {
+    throw new DeskApiError(res.status, await failMessage(res, "Could not load directory"));
+  }
   const body = (await parseJson(res)) as { contacts?: Contact[] } | null;
   return body?.contacts ?? [];
 }

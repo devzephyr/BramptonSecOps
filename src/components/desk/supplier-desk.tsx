@@ -259,7 +259,17 @@ export function SupplierDesk() {
               items={desk.contacts}
               filteredItems={filtered}
               value={query}
-              onValueChange={(v) => setQuery(v)}
+              onValueChange={(v, details) => {
+                setQuery(v);
+                if (details.reason === "list-navigation") return;
+                const exact = desk.contacts.find(
+                  (contact) => contact.company.toLowerCase() === v.trim().toLowerCase(),
+                );
+                const nextId = exact ? exact.id : "";
+                if (nextId !== desk.draft.contactId) {
+                  desk.setDraft({ contactId: nextId });
+                }
+              }}
               itemToStringValue={(item: Contact) => item.company}
               autoHighlight
               openOnInputClick

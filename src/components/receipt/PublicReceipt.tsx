@@ -49,8 +49,55 @@ export type PublicReceiptData = {
 
 type VerifyState =
   | { status: "idle" | "checking" }
-  | { status: "verified" }
+  | { status: "verified"; claims: ReceiptClaims }
   | { status: "failed"; message: string };
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  return Object.values(value).every((v) => typeof v === "string");
+}
+
+function parseVerifiedClaims(payload: Record<string, unknown>): ReceiptClaims | null {
+  if (
+    typeof payload.requestType !== "string" ||
+    typeof payload.payloadHash !== "string" ||
+    typeof payload.org !== "string" ||
+    typeof payload.counterparty !== "string" ||
+    typeof payload.dualControl !== "boolean" ||
+    typeof payload.uv !== "boolean" ||
+    typeof payload.matchesUploaded !== "boolean" ||
+    !Array.isArray(payload.approvers)
+  ) {
+    return null;
+  }
+  const approvers: ReceiptApprover[] = [];
+  for (const row of payload.approvers) {
+    if (
+      typeof row !== "object" ||
+      row === null ||
+      typeof (row as Record<string, unknown>).role !== "string" ||
+      typeof (row as Record<string, unknown>).name !== "string" ||
+      typeof (row as Record<string, unknown>).approvedAt !== "string"
+    ) {
+      return null;
+    }
+    const r = row as ReceiptApprover;
+    approvers.push({ role: r.role, name: r.name, approvedAt: r.approvedAt });
+  }
+  return {
+    requestType: payload.requestType,
+    payloadHash: payload.payloadHash,
+    matchesUploaded: payload.matchesUploaded,
+    dualControl: payload.dualControl,
+    uv: payload.uv,
+    approvers,
+    org: payload.org,
+    counterparty: payload.counterparty,
+    oobNote: typeof payload.oobNote === "string" ? payload.oobNote : undefined,
+    onFile: isStringRecord(payload.onFile) ? payload.onFile : undefined,
+    requested: isStringRecord(payload.requested) ? payload.requested : undefined,
+  };
+}
 
 function humanRequestType(value: string) {
   return requestTitle(value, "en");
@@ -213,8 +260,16 @@ export function PublicReceipt({
         const res = await fetch("/.well-known/jwks.json");
         if (!res.ok) throw new Error("JWKS unavailable");
         const jwks = createLocalJWKSet(await res.json());
-        await jwtVerify(data.jws, jwks, { issuer: "supplychek" });
-        if (!cancelled) setVerify({ status: "verified" });
+        const { payload } = await jwtVerify(data.jws, jwks, {
+          issuer: "supplychek",
+          algorithms: ["EdDSA"],
+          typ: "JWT",
+        });
+        const verifiedClaims = parseVerifiedClaims(payload as Record<string, unknown>);
+        if (!verifiedClaims || verifiedClaims.payloadHash !== data.claims.payloadHash) {
+          throw new Error("Signed payload does not match receipt data.");
+        }
+        if (!cancelled) setVerify({ status: "verified", claims: verifiedClaims });
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "Signature verification failed.";
@@ -224,9 +279,12 @@ export function PublicReceipt({
     return () => {
       cancelled = true;
     };
-  }, [data?.jws]);
+  }, [data?.jws, data?.claims.payloadHash]);
 
-  const claims = data?.claims;
+  // Once the signature is verified, render exclusively from the signed JWS payload.
+  const claims = verify.status === "verified" ? verify.claims : data?.claims;
+  const displayedOnFile = verify.status === "verified" ? verify.claims.onFile : data?.onFile;
+  const displayedRequested = verify.status === "verified" ? verify.claims.requested : data?.requested;
   const matchesLine = useMemo(() => {
     if (!claims) return null;
     return `Supporting documents attached: ${claims.matchesUploaded ? "Yes" : "No"}`;
@@ -325,8 +383,8 @@ export function PublicReceipt({
             </h2>
             <SummaryBlock
               claims={claims}
-              onFile={data.onFile}
-              requested={data.requested}
+              onFile={displayedOnFile}
+              requested={displayedRequested}
             />
           </section>
 

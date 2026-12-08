@@ -10,28 +10,33 @@ export function receiptVerifyUrl(token: string, origin?: string) {
 }
 
 export function QrLink({ token, origin }: { token: string; origin?: string }) {
-  const [svg, setSvg] = useState<string | null>(null);
+  const [src, setSrc] = useState<string | null>(null);
   const url = receiptVerifyUrl(token, origin);
 
   useEffect(() => {
     let cancelled = false;
-    QRCode.toString(url, { type: "svg", margin: 1, width: 168 }).then(
-      (value) => {
-        if (!cancelled) setSvg(value);
-      },
-    );
+    QRCode.toDataURL(url, { margin: 1, width: 168 })
+      .then((value) => {
+        if (!cancelled) setSrc(value);
+      })
+      .catch(() => {
+        if (!cancelled) setSrc(null);
+      });
     return () => {
       cancelled = true;
     };
   }, [url]);
 
-  if (!svg) return null;
+  if (!src) return null;
 
   return (
-    <div
-      className="inline-block [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full"
-      aria-label={`QR code for verification link ${url}`}
-      dangerouslySetInnerHTML={{ __html: svg }}
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={src}
+      width={168}
+      height={168}
+      alt={`QR code for verification link ${url}`}
+      className="block h-auto max-w-full rounded"
     />
   );
 }

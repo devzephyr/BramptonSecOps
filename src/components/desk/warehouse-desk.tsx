@@ -50,7 +50,9 @@ export function WarehouseDesk() {
   };
 
   useEffect(() => {
-    const timer = window.setInterval(() => void refreshRemote(), 5000);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refreshRemote();
+    }, 5000);
     return () => window.clearInterval(timer);
   }, [refreshRemote]);
 

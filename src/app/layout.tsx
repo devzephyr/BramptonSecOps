@@ -1,18 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { PwaRegister } from "@/components/pwa-register";
 import { ToastProvider } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
-const interHeading = Inter({subsets:['latin'],variable:'--font-heading'});
-
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -24,6 +17,12 @@ export const metadata: Metadata = {
   description:
     "Check payment and dock requests before the load moves. Canadian cold-chain verification with passkeys.",
   manifest: "/manifest.webmanifest",
+  openGraph: {
+    title: "SupplyChek",
+    description:
+      "Check payment and dock requests before the load moves. Canadian cold-chain verification with passkeys.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -32,10 +31,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-sans", inter.variable, interHeading.variable)}>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="en" className={cn("font-sans", inter.variable, geistMono.variable)}>
+      <body className="antialiased">
         <ToastProvider>
           <PwaRegister />
           {children}

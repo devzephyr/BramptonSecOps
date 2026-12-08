@@ -230,10 +230,20 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
       <div className="flex flex-col">
         <header className="flex items-center gap-2 px-6 py-4">
           <p className="mr-auto font-heading text-lg font-semibold lg:invisible">{t.brand}</p>
-          <Button size="sm" variant={lang === "en" ? "default" : "outline"} onClick={() => setLang("en")}>
+          <Button
+            size="sm"
+            variant={lang === "en" ? "default" : "outline"}
+            aria-pressed={lang === "en"}
+            onClick={() => setLang("en")}
+          >
             EN
           </Button>
-          <Button size="sm" variant={lang === "fr" ? "default" : "outline"} onClick={() => setLang("fr")}>
+          <Button
+            size="sm"
+            variant={lang === "fr" ? "default" : "outline"}
+            aria-pressed={lang === "fr"}
+            onClick={() => setLang("fr")}
+          >
             FR
           </Button>
           <ThemeToggle />
@@ -243,13 +253,13 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
           <div className="flex w-full max-w-sm flex-col gap-6">
             <Tabs value={mode} onValueChange={(value) => switchMode(value as Mode)}>
               <TabsList className="w-full">
-                <TabsTab value="sign-in" className="flex-1">
+                <TabsTab value="sign-in" className="min-w-0 flex-1 whitespace-normal px-2 text-center text-xs sm:text-sm">
                   {t.signIn}
                 </TabsTab>
-                <TabsTab value="first-time" className="flex-1">
+                <TabsTab value="first-time" className="min-w-0 flex-1 whitespace-normal px-2 text-center text-xs sm:text-sm">
                   {t.firstTime}
                 </TabsTab>
-                <TabsTab value="new-org" className="flex-1">
+                <TabsTab value="new-org" className="min-w-0 flex-1 whitespace-normal px-2 text-center text-xs sm:text-sm">
                   {t.newOrgTab}
                 </TabsTab>
               </TabsList>

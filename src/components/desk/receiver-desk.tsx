@@ -36,7 +36,9 @@ export function ReceiverDesk() {
   );
 
   useEffect(() => {
-    const timer = window.setInterval(() => void refreshRemote(), 5000);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refreshRemote();
+    }, 5000);
     return () => window.clearInterval(timer);
   }, [refreshRemote]);
 
@@ -153,7 +155,7 @@ export function ReceiverDesk() {
             </Alert>
           )}
           <Select value={podLoad} onValueChange={(value) => setPodLoad(String(value))}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t.pickLoad}>
               <SelectValue>{(value) => desk.loads.find((load) => load.id === value)?.loadRef ?? t.pickLoad}</SelectValue>
             </SelectTrigger>
             <SelectPopup>

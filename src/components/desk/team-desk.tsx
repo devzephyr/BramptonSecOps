@@ -2,6 +2,16 @@
 
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
@@ -203,7 +213,6 @@ export function TeamDesk() {
   }
 
   async function revoke(member: TeamMember, credentialId: string) {
-    if (!window.confirm(t.revokeConfirm)) return;
     try {
       await revokeCredential(member.id, credentialId);
       setCreds((current) => ({
@@ -328,13 +337,26 @@ export function TeamDesk() {
                                 {cred.backedUp && (
                                   <Badge variant="outline">{t.synced}</Badge>
                                 )}
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => void revoke(member, cred.id)}
-                                >
-                                  {t.revoke}
-                                </Button>
+                                <AlertDialog>
+                                  <AlertDialogTrigger render={<Button size="sm" variant="outline" />}>
+                                    {t.revoke}
+                                  </AlertDialogTrigger>
+                                  <AlertDialogPopup>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>{t.revoke}</AlertDialogTitle>
+                                      <AlertDialogDescription>{t.revokeConfirm}</AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogClose render={<Button variant="ghost" />}>{t.cancel}</AlertDialogClose>
+                                      <AlertDialogClose
+                                        render={<Button variant="destructive" />}
+                                        onClick={() => void revoke(member, cred.id)}
+                                      >
+                                        {t.revoke}
+                                      </AlertDialogClose>
+                                    </AlertDialogFooter>
+                                  </AlertDialogPopup>
+                                </AlertDialog>
                               </li>
                             ))}
                           </ul>
@@ -365,58 +387,66 @@ export function TeamDesk() {
               <AlertDescription>{notice}</AlertDescription>
             </Alert>
           )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="tm-username">
-                {t.username}
-              </label>
-              <Input
-                id="tm-username"
-                autoComplete="off"
-                placeholder={t.usernamePlaceholder}
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-              />
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void add();
+            }}
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-medium" htmlFor="tm-username">
+                  {t.username}
+                </label>
+                <Input
+                  id="tm-username"
+                  autoComplete="off"
+                  placeholder={t.usernamePlaceholder}
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-medium" htmlFor="tm-name">
+                  {t.fullName}
+                </label>
+                <Input
+                  id="tm-name"
+                  autoComplete="off"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <span className="text-sm font-medium">{t.role}</span>
+                <Select value={role} onValueChange={(value) => setRole(String(value))}>
+                  <SelectTrigger aria-label={t.role}>
+                    <SelectValue>{(value) => roleTitle(String(value), t)}</SelectValue>
+                  </SelectTrigger>
+                  <SelectPopup>
+                    {roles.map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {roleTitle(item, t)}
+                      </SelectItem>
+                    ))}
+                  </SelectPopup>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-medium" htmlFor="tm-title">
+                  {t.jobTitle}
+                </label>
+                <TitleInput id="tm-title" role={role} value={title} onChange={setTitle} />
+                <span className="text-xs text-muted-foreground">{t.jobTitleHint}</span>
+              </div>
             </div>
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="tm-name">
-                {t.fullName}
-              </label>
-              <Input
-                id="tm-name"
-                autoComplete="off"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
+            <div>
+              <Button type="submit" size="sm" disabled={busy}>
+                {t.addTeammate}
+              </Button>
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium">{t.role}</span>
-              <Select value={role} onValueChange={(value) => setRole(String(value))}>
-                <SelectTrigger>
-                  <SelectValue>{(value) => roleTitle(String(value), t)}</SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  {roles.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {roleTitle(item, t)}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="tm-title">
-                {t.jobTitle}
-              </label>
-              <TitleInput id="tm-title" role={role} value={title} onChange={setTitle} />
-              <span className="text-xs text-muted-foreground">{t.jobTitleHint}</span>
-            </div>
-          </div>
-          <div>
-            <Button size="sm" disabled={busy} onClick={() => void add()}>
-              {t.addTeammate}
-            </Button>
-          </div>
+          </form>
         </CardPanel>
       </Card>
       {editing && (

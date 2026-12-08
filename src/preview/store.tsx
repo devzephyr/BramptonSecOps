@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   approveWithPasskey,
+  DeskApiError,
   fetchCase,
   fetchCases,
   fetchDirectory,
@@ -20,7 +21,7 @@ import { REQUEST_FIELDS, type DeskCase, type Load, type Note, type Role } from "
 
 const CASE_STAFF: Role[] = ["supplier", "logistics", "admin"];
 
-type LogisticsTab = "board" | "request" | "load" | "directory" | "records" | "receipt" | "team";
+type LogisticsTab = "board" | "fleet" | "request" | "load" | "directory" | "records" | "receipt" | "team";
 type Draft = {
   requestType: string;
   contactId: string;
@@ -83,28 +84,58 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
   });
 
   const caseStaff = CASE_STAFF.includes(user.role as Role);
+  const mountedRef = useRef(true);
+  const submittingDraftRef = useRef(false);
 
   const refreshRemote = useCallback(async () => {
-    const [remoteLoads, remoteNotes, remoteCases] = await Promise.all([
-      fetchLoads(),
-      fetchNotifications(),
-      caseStaff ? fetchCases() : Promise.resolve([]),
-    ]);
-    setLoads(remoteLoads);
-    setNotes(remoteNotes);
-    setCases(remoteCases);
-    setReady(true);
+    try {
+      const [remoteLoads, remoteNotes, remoteCases] = await Promise.all([
+        fetchLoads(),
+        fetchNotifications(),
+        caseStaff ? fetchCases() : Promise.resolve([]),
+      ]);
+      if (!mountedRef.current) return;
+      setLoads(remoteLoads);
+      setNotes(remoteNotes);
+      setCases(remoteCases);
+    } catch (error) {
+      if (error instanceof DeskApiError && error.status === 401 && typeof window !== "undefined") {
+        window.location.assign("/sign-in");
+      }
+      // Preserve last known state on transient network or server failures.
+    } finally {
+      if (mountedRef.current) setReady(true);
+    }
   }, [caseStaff]);
 
   const refreshDirectory = useCallback(async () => {
-    if (caseStaff) setContacts(await fetchDirectory());
+    if (!caseStaff) return;
+    try {
+      const next = await fetchDirectory();
+      if (mountedRef.current) setContacts(next);
+    } catch (error) {
+      if (error instanceof DeskApiError && error.status === 401 && typeof window !== "undefined") {
+        window.location.assign("/sign-in");
+      }
+    }
   }, [caseStaff]);
 
   useEffect(() => {
+    mountedRef.current = true;
     void refreshRemote();
     void refreshDirectory();
-    const timer = window.setInterval(() => void refreshRemote(), 15000);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refreshRemote();
+    }, 15000);
+    const onVisible = () => {
+      if (!document.hidden) void refreshRemote();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      mountedRef.current = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [refreshDirectory, refreshRemote]);
 
   const replaceCase = useCallback((updated: DeskCase) => {
@@ -116,6 +147,21 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
     setCaseId(id);
     setLogisticsTab("board");
   }, []);
+
+  useEffect(() => {
+    if (!caseId || !caseStaff) return;
+    if (cases.some((entry) => entry.id === caseId)) return;
+    let live = true;
+    void fetchCase(caseId).then((fetched) => {
+      if (!live || !fetched) return;
+      setCases((current) =>
+        current.some((entry) => entry.id === fetched.id) ? current : [fetched, ...current],
+      );
+    });
+    return () => {
+      live = false;
+    };
+  }, [caseId, caseStaff, cases]);
 
   const api = useMemo<Store>(() => {
     const role = user.role as Role;
@@ -138,6 +184,7 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
       setDraft: (patch) => setDraftState((current) => ({ ...current, ...patch })),
       submitDraft: async () => {
         if (!CASE_STAFF.includes(role)) return null;
+        if (submittingDraftRef.current) return null;
         setSubmitError(null);
         if (!draft.contactId) {
           setSubmitError("Pick a counterparty from the directory first.");
@@ -150,6 +197,7 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
           setSubmitError("Pick the load this change applies to.");
           return null;
         }
+        submittingDraftRef.current = true;
         try {
           const created = await submitCase({
             requestType: draft.requestType,
@@ -166,6 +214,8 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
         } catch (err) {
           setSubmitError(messageOf(err, "Could not submit."));
           return null;
+        } finally {
+          submittingDraftRef.current = false;
         }
       },
       saveOob: async (id, patch) => {

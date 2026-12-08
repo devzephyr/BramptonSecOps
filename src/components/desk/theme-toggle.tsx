@@ -8,8 +8,12 @@ export function ThemeToggle() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem("sc-theme");
-    const initial = stored === "dark";
+    let initial = false;
+    try {
+      initial = window.localStorage.getItem("sc-theme") === "dark";
+    } catch {
+      initial = false;
+    }
     setDark(initial);
     document.documentElement.classList.toggle("dark", initial);
   }, []);
@@ -18,7 +22,11 @@ export function ThemeToggle() {
     const next = !dark;
     setDark(next);
     document.documentElement.classList.toggle("dark", next);
-    window.localStorage.setItem("sc-theme", next ? "dark" : "light");
+    try {
+      window.localStorage.setItem("sc-theme", next ? "dark" : "light");
+    } catch {
+      // Ignore storage errors in restricted environments.
+    }
   }
 
   return (
@@ -27,9 +35,10 @@ export function ThemeToggle() {
       variant="outline"
       aria-label={dark ? "Light mode" : "Dark mode"}
       title={dark ? "Light mode" : "Dark mode"}
+      aria-pressed={dark}
       onClick={toggle}
     >
-      {dark ? <SunIcon /> : <MoonIcon />}
+      {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
     </Button>
   );
 }

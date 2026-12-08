@@ -16,8 +16,9 @@ export function roleHome(role: string) {
     case "driver":
       return "/driver";
     case "receiver":
-    case "warehouse":
       return "/receiver";
+    case "warehouse":
+      return "/warehouse";
     default:
       return "/sign-in";
   }

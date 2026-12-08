@@ -192,14 +192,28 @@ export function FleetDesk() {
   const [openLoadId, setOpenLoadId] = useState<string | null>(null);
   const [follow, setFollow] = useState<string | null>(null);
 
+  const mountedRef = useRef(true);
+
   const refresh = useCallback(async () => {
-    setFleet(await fetchFleet());
+    const next = await fetchFleet();
+    if (mountedRef.current && next) setFleet(next);
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 5000);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 5000);
+    const onVisible = () => {
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      mountedRef.current = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [refresh]);
 
   const trucks = useMemo(
