@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { MoonIcon, SunIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 
 export function ThemeToggle() {
+  const { lang } = useI18n();
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -29,12 +31,21 @@ export function ThemeToggle() {
     }
   }
 
+  const label =
+    lang === "fr"
+      ? dark
+        ? "Mode clair"
+        : "Mode sombre"
+      : dark
+        ? "Light mode"
+        : "Dark mode";
+
   return (
     <Button
       size="sm"
       variant="outline"
-      aria-label={dark ? "Light mode" : "Dark mode"}
-      title={dark ? "Light mode" : "Dark mode"}
+      aria-label={label}
+      title={label}
       aria-pressed={dark}
       onClick={toggle}
     >

@@ -11,7 +11,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { redactValue } from "@/lib/policy";
 import { referenceCode } from "@/lib/reference";
@@ -314,7 +313,8 @@ export function PublicReceipt({
     <main className="public-receipt mx-auto min-h-screen max-w-2xl p-6 pb-16">
       <div
         className="receipt-watermark pointer-events-none fixed inset-0 flex items-center justify-center opacity-[0.07] print:opacity-20"
-        aria-hidden
+        aria-hidden="true"
+        role="presentation"
       >
         <p className="max-w-md rotate-[-18deg] text-center font-heading text-lg">
           Issued by SupplyChek. Not a government certification.
@@ -323,14 +323,16 @@ export function PublicReceipt({
 
       <Card className="print-stamp relative">
         <CardHeader className="gap-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle className="text-xl">Verification receipt</CardTitle>
-              <CardDescription>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-heading font-semibold text-xl leading-snug">
+                Verification receipt
+              </h1>
+              <CardDescription className="mt-1">
                 Proof that this change was checked and approved before anyone acted on it
               </CardDescription>
             </div>
-            <div className="no-print flex flex-col items-end gap-2">
+            <div className="no-print flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
               {verify.status === "verified" ? (
                 <Badge variant="success">
                   <CheckCircle2 />

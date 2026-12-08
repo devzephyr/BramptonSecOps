@@ -252,14 +252,14 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
         <main id="signin-content" className="flex flex-1 items-start justify-center px-6 pt-6 pb-12 lg:items-center lg:pt-0">
           <div className="flex w-full max-w-sm flex-col gap-6">
             <Tabs value={mode} onValueChange={(value) => switchMode(value as Mode)}>
-              <TabsList className="w-full">
-                <TabsTab value="sign-in" className="min-w-0 flex-1 whitespace-normal px-2 text-center text-xs sm:text-sm">
+              <TabsList className="w-full items-stretch">
+                <TabsTab value="sign-in" className="h-auto sm:h-auto min-h-8 min-w-0 flex-1 whitespace-normal px-2 py-1.5 text-center text-xs leading-tight sm:text-sm">
                   {t.signIn}
                 </TabsTab>
-                <TabsTab value="first-time" className="min-w-0 flex-1 whitespace-normal px-2 text-center text-xs sm:text-sm">
+                <TabsTab value="first-time" className="h-auto sm:h-auto min-h-8 min-w-0 flex-1 whitespace-normal px-2 py-1.5 text-center text-xs leading-tight sm:text-sm">
                   {t.firstTime}
                 </TabsTab>
-                <TabsTab value="new-org" className="min-w-0 flex-1 whitespace-normal px-2 text-center text-xs sm:text-sm">
+                <TabsTab value="new-org" className="h-auto sm:h-auto min-h-8 min-w-0 flex-1 whitespace-normal px-2 py-1.5 text-center text-xs leading-tight sm:text-sm">
                   {t.newOrgTab}
                 </TabsTab>
               </TabsList>

@@ -1,9 +1,9 @@
 import { requireUser } from "@/lib/auth";
-import { jsonNoStore, unauthorized } from "@/lib/http";
+import { jsonNoStore } from "@/lib/http";
 
 export async function GET() {
   const user = await requireUser();
-  if (!user) return unauthorized();
+  if (!user) return jsonNoStore({ user: null });
 
   return jsonNoStore({
     user: {

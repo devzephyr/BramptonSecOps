@@ -1,7 +1,7 @@
 ---
 theme: default
 title: SupplyChek
-info: Brampton SecOps Hackathon pitch, September 26, 2026
+info: Brampton SecOps Hackathon pitch, September 27, 2026
 colorSchema: light
 layout: cover
 transition: none
@@ -10,15 +10,11 @@ exportFilename: supplychek-pitch
 
 # SupplyChek
 
-Verify the instruction before the truck moves.
-
 <div class="small">
-
-**Challenge: Multimodal Logistics · Agri-Food cold chain**
 
 Adeyemi Folarin · Gurpratap Smagh · Karandeep Singh Malhari · Teghveer Singh Ateliey
 
-Brampton SecOps Hackathon · September 26, 2026 · bramptonsecops.vercel.app
+September 27, 2026
 
 </div>
 
@@ -61,52 +57,66 @@ Losses hit $725 million last year, up 60%, and the average theft was $274,000. F
 
 ---
 
-# Don't judge the email. Verify the change.
+# Current tools miss the fake change
 
-1. Everyone tries to spot the fake message. Attackers get unlimited tries.
-2. The dangerous thing is the change: a new address, a new carrier, new bank details.
-3. So we verify the change itself, out of band, signed by two people.
+<div class="small">
+
+| Who | What they check | What gets past them |
+|---|---|---|
+| **Highway**, carrier vetting | The carrier's identity, before the load is booked | A fake address change after pickup |
+| **Abnormal**, email security | Whether an email looks unusual | A hacked real account asking for the change |
+| **SupplyChek** | The change itself, before anyone acts on it | |
+
+</div>
+
+<div class="steps mt-6">
+  <div>Email asks for a new address</div>
+  <div>SupplyChek holds the change</div>
+  <div>Staff call the number on file</div>
+  <div>Two people sign the exact request</div>
+  <div class="good-box">Truck moves</div>
+</div>
 
 <!--
-Most tools try to classify the email: phishing or not. That's a guessing game, and the attacker can keep trying.
-The email is just the delivery mechanism. What costs you the load is the change it asks for. So we make the change the thing you verify. Then the email can say whatever it wants.
+Two kinds of tools already fight this. Highway vets the carrier's identity before a broker books the load. Abnormal and other email security tools score whether an email looks unusual.
+Neither one checks the change itself. The attacker waits until after pickup, or writes from a hacked real account, and both tools see nothing wrong.
+SupplyChek sits at the change. When an email asks for a new address, we hold it. Your staff call the number already on file, and two different people sign the exact request with passkeys. Only then does the truck move.
 -->
-
 ---
 
-# We verify every risky change before anyone acts
+# Four changes need two approvals
 
 <div class="grid grid-cols-2 gap-10 mt-8">
 <div class="box bad-box">
 
-**Locked down**
+**Staff call the number on file, then two people approve**
 
-- Delivery address or dock
-- New carrier
-- Bank details
-- Portal access
+- New delivery address or dock
+- New carrier on the load
+- New bank details
+- New login for a partner
 
 </div>
 <div class="box good-box">
 
-**Stays fast**
+**Drivers tap once, no approval**
 
-- ETA updates
-- Driver check-ins
-- Shipment status
-- Delivery
+- Loaded
+- Rolling
+- 15 minutes out
+- Arrived or delayed
 
 </div>
 </div>
 
 <!--
-One sentence: we help shippers verify every risky change before anyone acts, because each approval is a signature on the exact request.
-We don't slow down the whole day. Routine updates stay one tap. Only the four changes that move money or freight get locked down: call the number on file, then two people approve.
+SupplyChek stops four kinds of change: a new delivery address or dock, a new carrier, new bank details, and a new login for a partner. Those are the changes that send a load or a payment somewhere else.
+For each one, your staff call the number you already have on file, then two different people approve the exact request.
+Drivers don't wait on any of that. Loaded, rolling, 15 minutes out, arrived: one tap, and the dock sees it.
 -->
-
 ---
 
-# 2-minute live demo
+# Live demo
 
 1. A "broker" emails: send the load to a new yard. SupplyChek flags it.
 2. Staff call the number already on file. Not the one in the email.
@@ -114,12 +124,7 @@ We don't slow down the whole day. Routine updates stay one tap. Only the four ch
 4. The partner opens a signed receipt and checks it.
 5. The driver taps "15 minutes out". The dock sees it.
 
-<div class="source">Live at bramptonsecops.vercel.app</div>
-
-<!--
-Live demo, 2:00 hard stop. Follow DEMO_SCRIPT.md.
-Open /api/health a minute before. Backup: screen recording.
--->
+<div class="source">Live at bramptonsecops.vercel.app · Video: <a href="https://www.youtube.com/watch?v=cOYt_r2zxDQ" target="_blank">youtube.com/watch?v=cOYt_r2zxDQ</a></div>
 
 ---
 
@@ -135,7 +140,7 @@ Open /api/health a minute before. Backup: screen recording.
 </div>
 <div>
 
-- No passwords to phish. Passkeys only.
+- Passkeys only. Nothing to type into a phishing page.
 - Change one digit and the approval breaks.
 - Receipts are Ed25519-signed.
 - Documents and driver logs are hashed. Tampering shows.
@@ -164,13 +169,19 @@ Two different people, enforced per person, not per role. The receipt is signed w
 
 <div class="label">Cargo, trailer and tractor thefts recorded, 2025</div>
 
+<div class="label mt-6 mb-2">Planned monthly price per site, by loads a month</div>
+<div class="tiers">
+  <div><b>$99</b><span>under 100</span></div>
+  <div><b>$199</b><span>100 to 500</span></div>
+  <div><b>$499</b><span>over 500</span></div>
+</div>
+
 </div>
 <div>
 
 - **Beachhead:** 11,000+ logistics employers in Brampton.
 - **Who pays:** the shipper, per site per month. Partners join free.
-- **Test price:** $199 per site per month.
-- **1% of Brampton:** 110 sites, about $263K a year.
+- **1% of Brampton:** 110 sites at the $199 tier, about $263K a year.
 
 </div>
 </div>
@@ -180,42 +191,52 @@ Two different people, enforced per person, not per role. The receipt is signed w
 <!--
 Ontario has more recorded thefts than Alberta and Quebec combined, many times over. Brampton is the middle of it: 11,000 logistics employers, and CN's intermodal terminal moving over 2,000 trucks a day.
 The shipper pays, because the shipper eats the loss. Suppliers, carriers and drivers join free, so every receipt they open shows them the product.
-$199 is the price we'll test in pilots. One percent of Brampton alone is about a quarter million a year.
+Price scales with how many loads a site moves: $99 for a small operation, $199 in the middle, $499 for a large DC. Those are the prices we'll test in pilots. One percent of Brampton alone is about a quarter million a year.
 -->
+
 
 ---
 
-# What we know, and what we don't yet
+# Financial projection
 
-<div class="grid grid-cols-2 gap-10 mt-6">
-<div class="box good-box">
-
-**Proven**
-
-- Working app, deployed, five roles
-- Built in 32 hours, 74 commits
-- Automated checks pass
-- Fraud pattern documented by RCMP, CargoNet, Équité, CIFFA
-
+<div class="bars fin">
+  <div><span>Year 1</span><i style="width:9%"></i><b>$24K</b></div>
+  <div><span>Year 2</span><i style="width:45%"></i><b>$119K</b></div>
+  <div><span>Year 3</span><i style="width:100%"></i><b>$263K</b></div>
 </div>
-<div class="box">
 
-**Not yet**
+<div class="fin-label">Annual recurring revenue at year end</div>
 
-- Customer interviews
-- Fakes caught on real loads
-
-That's what the pilots measure.
-
+<div class="fin-sites">
+  <div><b>10 sites</b><span>Year 1, after three free pilots</span></div>
+  <div><b>50 sites</b><span>Year 2</span></div>
+  <div><b>110 sites</b><span>Year 3, 1% of Brampton</span></div>
 </div>
+
+<div class="fin-label">Assumes $199 a month per site, the middle price. Partners stay free.</div>
+
+<!--
+Year one we run three free pilots, then convert them and add seven more: ten paying sites, about $24,000 a year.
+Year two, fifty sites through the receipt loop, about $119,000.
+Year three, 110 sites, 1% of Brampton's logistics employers, about $263,000. That's before we leave Brampton.
+The math is sites times $199 times twelve. If the mix skews to large DCs at $499, the numbers go up.
+-->
+---
+
+# Live today
+
+<div class="box good-box mt-6">
+
+- Working app deployed across five role desks
+- Passkey dual-control approvals and verifiable Ed25519 receipts
+- Tamper-evident document hashing and driver duty logs
+- Fraud pattern documented by RCMP, CargoNet, Équité, and CIFFA
+
 </div>
 
 <!--
-What evidence do we have beyond our own belief? The research is solid, it's cited in the appendix. The RCMP names this fraud pattern. CIFFA calls double brokering rampant.
-The product works end to end; you just saw it.
-What we don't have yet is customer interviews. I'd rather tell you that than make up a number.
+The fraud pattern is documented by the RCMP, CargoNet, Équité, and CIFFA, and the full workflow is live today.
 -->
-
 ---
 
 # Win one lane. Then the network.
@@ -226,9 +247,8 @@ What we don't have yet is customer interviews. I'd rather tell you that than mak
 4. Then carrier and bank changes.
 
 <!--
-First customer, not a five-year plan.
-Address changes first because that's where the load disappears, and it's easy to count.
-Receipts are the growth loop: a carrier sees one, then its other shippers want one.
+We start with delivery address changes because that's where the load disappears and the stopped fakes are easy to count.
+Receipts are the growth loop: a carrier verifies one, then its other shippers ask for it.
 -->
 
 ---
@@ -242,10 +262,8 @@ Receipts are the growth loop: a carrier sees one, then its other shippers want o
 <div><b>Karandeep Singh Malhari</b><br><span class="label">Security and business · Cybersecurity, Sheridan</span></div>
 </div>
 
-<div class="mt-10 text-2xl">Three security students and an engineer from the GTA. We shipped a working product in 32 hours.</div>
-
 <!--
-Why us: we're from the region this is happening in, we're trained in exactly the security pieces this needs, and we've already shown we can ship it.
+We're based in Peel Region, trained in the security and engineering behind this workflow, and built the live product end to end.
 -->
 
 ---
@@ -277,5 +295,7 @@ Thank you.
 - RCMP, Business email compromise, Scheme #2: rcmp.ca
 - Canadian Anti-Fraud Centre news release, 2025-07-24: antifraudcentre.ca
 - CIFFA, Double brokering in the Canadian trucking industry, 2023: ciffa.com
+- Highway, carrier identity verification before freight is awarded: highway.com
+- Abnormal AI, business and vendor email compromise detection: abnormal.ai
 
 </div>

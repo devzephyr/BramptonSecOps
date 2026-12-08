@@ -14,12 +14,12 @@ When you are ready, partners can submit through a passkey-protected portal. Unti
 
 ## Built for Canadian SMEs
 
-Designed for cold stores, carriers, and distributors moving food and beverage in Ontario: Lake Ontario shoreline suppliers, Mississauga DCs, Brampton cross-docks, and Peel-region yards. Language is grade 8 on purpose so floor, dispatch, and finance share the same checklist.
+Designed for cold stores, carriers, and distributors moving food and beverage in Ontario: Lake Ontario shoreline suppliers, Mississauga DCs, Brampton cross-docks, and Peel-region yards. Floor, dispatch, and finance share one checklist.
 
 ## Sign-in model
 
-Passkeys only for SupplyChek accounts. Your partners keep using their existing processes; SupplyChek helps your staff verify strange requests without teaching everyone a new chat tool.
+Passkeys only for SupplyChek accounts. Partners keep their existing workflows; staff verify unusual requests without adopting a separate messaging tool.
 
-## What we do not claim
+## Out-of-band verification
 
-Mail-authentication passes and encrypted transport do not prove a request is real. SupplyChek shows heuristics and playbooks so your team calls the number already on file—every time payment details, destinations, or access are on the line.
+Mail-authentication checks and encrypted transport do not prove a request is legitimate. SupplyChek flags risky patterns and guides staff to call the phone number already on file whenever payment details, destinations, or access are on the line.

@@ -71,3 +71,20 @@
 .bars > div { display: grid; grid-template-columns: 6rem 1fr 4rem; align-items: center; gap: 0.6rem; font-size: 1.1rem; }
 .bars i { height: 2rem; background: #0f766e; border-radius: 4px; }
 .bars > div:first-child i { background: #b91c1c; }
+
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+.tiers > div { border: 2px solid #d4d4d8; border-radius: 8px; padding: 0.4rem; text-align: center; line-height: 1.2; }
+.tiers b { display: block; font-size: 1.8rem; color: #0f766e; }
+.tiers span { font-size: 0.95rem; color: #52525b; }
+
+.steps { display: flex; gap: 1.4rem; font-size: 1rem; font-weight: 600; }
+.steps > div { flex: 1; position: relative; border: 2px solid #d4d4d8; border-radius: 8px; padding: 0.5rem; text-align: center; display: flex; align-items: center; justify-content: center; }
+.steps > div:not(:last-child)::after { content: "→"; position: absolute; right: -1.25rem; color: #a1a1aa; }
+.bars.fin { gap: 1rem; }
+.bars.fin > div { grid-template-columns: 7rem 1fr 7rem; font-size: 1.9rem; font-weight: 700; }
+.bars.fin i { height: 2.8rem; background: #0f766e !important; }
+.fin-label { font-size: 1.2rem; color: #52525b; margin: 0.5rem 0 1.2rem; }
+.fin-sites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.fin-sites > div { border: 2px solid #d4d4d8; border-radius: 8px; padding: 0.5rem 0.8rem; text-align: center; line-height: 1.25; }
+.fin-sites b { display: block; font-size: 1.9rem; }
+.fin-sites span { font-size: 1.1rem; color: #52525b; }
