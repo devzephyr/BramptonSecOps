@@ -156,17 +156,11 @@ It fails if forbidden substrings (chat-app names, legacy auth wording, overclaim
 | `npx prisma db push` | Sync schema to the database (dev pattern; migration history has drift) |
 | `npx prisma db seed` | Seed two orgs, users, contacts, cases, loads |
 | `npx tsx scripts/signal-roundtrip.ts` | Signal crypto proof: Alice↔Bob encrypt, reply, matching safety numbers |
-| `npx tsx scripts/logic-check.ts` | Asserts evidence-key shape, enrollment-code normalization, payload patch sanitizing, route replay, hours-of-service rule, warning-sign translation |
+| `npx tsx scripts/logic-check.ts` | Asserts evidence-key/MIME safety, enrollment codes, rate limiting, HOS rules, hash chains, load updates, tenancy self-test |
+| `node scripts/tenancy-check.mjs` | Static gate: fails if any query on an org-scoped Prisma model lacks an `orgId` filter or `// tenancy:` justification |
 | `node scripts/ban-list.mjs` | Copy gate: fails on chat-app names, legacy auth wording, overclaims |
 
-## Architecture notes for contributors
+## Notes
 
-- **Tenancy.** Every table carries `orgId`. Sessions carry `orgId` and `requireUser()` enforces it. Never add a query without an org filter. Directory/autocomplete must come from the API, never the hardcoded preview list, or orgs leak into each other.
-- **Access model.** Cases, their threads, documents, and the directory are readable by supplier, logistics, and admin roles only. Only an admin can create, re-code, or reset the passkeys of logistics and admins, so no logistics user can mint a second approver identity. The person who opened a case cannot approve it. A session is bound to the passkey that signed in; revoking that passkey ends the session on the next request.
-- **Concurrency.** Approve, edit, and revoke on a case take a `SELECT … FOR UPDATE` row lock and re-check state inside the transaction, so an approval can never land on a payload that changed mid-ceremony. Enrollment codes, approval ceremonies, WebAuthn challenges, one-time prekeys, and driver load claims are consumed with single conditional writes, never read-then-write.
-- **Identity.** Sign-in resolves `username + organization` server-side. No endpoint lists users. The old `userId`-in-body shape is gone.
-- **Messaging crypto.** `libsignal-protocol-typescript` (GPL-3.0, hackathon-only license posture). Server stores public keys and ciphertext envelopes; private keys stay in browser localStorage. Pairwise Double Ratchet fan-out per case thread, no Sender Keys.
-- **Cases.** The preview store is a view over `/api/verify-cases`, not a local mock. Submit/checklist/approve all round-trip the server.
-- **Loads and handoffs.** Logistics edits loads and hands them to another driver (optional handoff location) from the load's Details dialog; every change and status tap lands in the load's history, and both drivers get an alert. Dock, destination, and seal lock once a load leaves "scheduled"; changing them mid-route goes through an approved request. Warehouse staff see yard traffic (pickup/dropoff) and inventory lots on hand.
-- **Tracking.** Positions on `Load` (`lat`/`lng`/`positionAt`) come from the driver's phone (browser geolocation, sent every 5 s while **Share my location** is on); a trail point is kept every 10 s in `PositionPing`. Maps render with Mapbox GL (`src/components/desk/trip-map.tsx`) and show only real positions and trails. `scripts/drive-route.ts` replays a stored GTA route (`scripts/routes.ts`) for recordings.
-- **Copy gate.** `scripts/ban-list.mjs` runs on the repo (minus `.agents/`). Keep UI copy free of chat-app names, legacy auth wording, and overclaims.
+- **License posture:** `libsignal-protocol-typescript` is GPL-3.0 (hackathon-only); replace before commercial distribution.
+- **Schema pushes:** Vercel builds do not run `npx prisma db push`; apply schema changes to each target database before deploying.

@@ -99,6 +99,131 @@ async function main() {
   assert.deepEqual(fieldsForRequestType("bank_change", sealCase), {});
   assert.deepEqual(fieldsForRequestType("new_carrier", null), {});
 
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const path = await import("node:path");
+  const { findUnscopedQueries } = await import("./tenancy-check.mjs");
+  const tenancyDir = mkdtempSync(path.join(tmpdir(), "tenancy-"));
+  const routeFile = path.join(tenancyDir, "route.ts");
+  writeFileSync(
+    routeFile,
+    `export async function leaks(id: string) { return prisma.load.findFirst({ where: { id } }); }
+export async function scoped(id: string, orgId: string) { return prisma.load.findFirst({ where: { id, orgId } }); }
+export async function guarded(id: string, orgId: string) {
+  await prisma.load.findFirst({ where: { id, orgId } });
+  return prisma.load.update({ where: { id }, data: {} });
+}
+export async function exempt(id: string) {
+  // tenancy: test fixture
+  return prisma.load.findUnique({ where: { id } });
+}
+`,
+  );
+  assert.deepEqual(findUnscopedQueries([routeFile], new Set(["load"])).map((hit: { line: number }) => hit.line), [1]);
+
+  // Evidence MIME sniffing and active-content blocking
+  const { resolveEvidenceContentType } = await import("../src/lib/evidence-storage");
+  assert.equal(resolveEvidenceContentType(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00]), "text/html"), "image/jpeg");
+  assert.equal(
+    resolveEvidenceContentType(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]), "application/octet-stream"),
+    "image/png",
+  );
+  assert.equal(resolveEvidenceContentType(Buffer.from("%PDF-1.7\n"), "application/octet-stream"), "application/pdf");
+  assert.equal(resolveEvidenceContentType(Buffer.from("hello"), "text/html; charset=utf-8"), null);
+  assert.equal(resolveEvidenceContentType(Buffer.from("hello"), "image/svg+xml"), null);
+  assert.equal(resolveEvidenceContentType(Buffer.from("<!doctype html><script>alert(1)</script>"), "text/plain"), null);
+  assert.equal(resolveEvidenceContentType(Buffer.from("<svg onload=alert(1)></svg>"), "application/octet-stream"), null);
+  assert.equal(resolveEvidenceContentType(Buffer.from("sku,qty\nA,1\n"), "text/csv"), "text/csv");
+
+  // Rate limiter bounds and scope isolation
+  const { checkRateLimit } = await import("../src/lib/rate-limit");
+  const reqA = new Request("http://localhost/test", { headers: { "x-forwarded-for": "198.51.100.10" } });
+  const reqB = new Request("http://localhost/test", { headers: { "x-forwarded-for": "198.51.100.11" } });
+  assert.equal(checkRateLimit(reqA, "logic-test", 2, 60_000).allowed, true);
+  assert.equal(checkRateLimit(reqA, "logic-test", 2, 60_000).allowed, true);
+  const denied = checkRateLimit(reqA, "logic-test", 2, 60_000);
+  assert.equal(denied.allowed, false);
+  assert.ok(denied.retryAfterSec >= 1);
+  assert.equal(checkRateLimit(reqB, "logic-test", 2, 60_000).allowed, true);
+  assert.equal(checkRateLimit(reqA, "logic-test-other", 2, 60_000).allowed, true);
+
+  // mergeRequestedPatch caps and array guard
+  assert.deepEqual(mergeRequestedPatch({ a: "1" }, { requested: ["bad"] as unknown as Record<string, unknown> }), { a: "1" });
+  const many: Record<string, string> = {};
+  for (let i = 0; i < 30; i++) many[`k${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`] = "v";
+  assert.equal(Object.keys(mergeRequestedPatch({}, { requested: many })).length, 20);
+  assert.equal(mergeRequestedPatch({}, { dock: `  ${"D".repeat(250)}  ` }).dock.length, 200);
+
+  // extractClientChallenge defensive parsing
+  const { extractClientChallenge } = await import("../src/lib/canonical");
+  const validClientData = Buffer.from(JSON.stringify({ challenge: "abc123" })).toString("base64url");
+  assert.equal(extractClientChallenge({ response: { clientDataJSON: validClientData } }), "abc123");
+  assert.equal(extractClientChallenge(null), null);
+  assert.equal(extractClientChallenge({ response: { clientDataJSON: "!!!not-json" } }), null);
+  assert.equal(extractClientChallenge({ response: {} }), null);
+
+  // Streaming body size limit
+  const { readBodyWithLimit } = await import("../src/lib/http");
+  const smallReq = new Request("http://localhost/upload", { method: "POST", body: "hello" });
+  assert.equal((await readBodyWithLimit(smallReq, 10))?.toString("utf8"), "hello");
+  const largeReq = new Request("http://localhost/upload", { method: "POST", body: "x".repeat(25) });
+  assert.equal(await readBodyWithLimit(largeReq, 10), null);
+
+  // Static API route authentication & RBAC coverage gate
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const ts = await import("typescript");
+  const apiRoot = path.resolve(process.cwd(), "src/app/api");
+  const walkRoutes = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return walkRoutes(full);
+      return entry.name === "route.ts" ? [full] : [];
+    });
+  const PUBLIC_API_ROUTES = new Set([
+    "health/route.ts",
+    "orgs/route.ts",
+    "receipts/[token]/route.ts",
+    "session/route.ts",
+    "session/sign-out/route.ts",
+    "webauthn/register-options/route.ts",
+    "webauthn/register-verify/route.ts",
+    "webauthn/sign-in-options/route.ts",
+    "webauthn/sign-in-verify/route.ts",
+  ]);
+  const HTTP_METHODS = new Set(["GET", "POST", "PATCH", "PUT", "DELETE"]);
+  for (const file of walkRoutes(apiRoot)) {
+    const rel = path.relative(apiRoot, file).split(path.sep).join("/");
+    if (PUBLIC_API_ROUTES.has(rel)) continue;
+    const text = readFileSync(file, "utf8");
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+    for (const stmt of source.statements) {
+      if (
+        ts.isFunctionDeclaration(stmt) &&
+        stmt.name &&
+        HTTP_METHODS.has(stmt.name.text) &&
+        stmt.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+      ) {
+        const body = stmt.getText(source);
+        assert.ok(
+          /\brequire(User|Role)\s*\(/.test(body),
+          `${rel} ${stmt.name.text} must call requireUser() or requireRole()`,
+        );
+        if (rel.startsWith("verify-cases/") || rel === "directory/route.ts") {
+          assert.ok(
+            /\b(requireRole|hasRole)\s*\(/.test(body),
+            `${rel} ${stmt.name.text} must gate access with requireRole() or hasRole()`,
+          );
+        }
+        if (rel.startsWith("orgs/users/")) {
+          assert.ok(
+            /\b(requireRole|hasRole)\s*\([^)]*(MANAGERS|"admin")/.test(body),
+            `${rel} ${stmt.name.text} must require MANAGERS or admin`,
+          );
+        }
+      }
+    }
+  }
+
   console.log("checks ok");
 }
 
