@@ -1,8 +1,15 @@
 import { prisma } from "@/lib/db";
 import { hasRole, requireUser } from "@/lib/auth";
 import { MANAGERS } from "@/lib/policy";
-import { evidenceKey, readEvidence, sha256Buffer, StorageNotConfigured, storeEvidence } from "@/lib/evidence-storage";
-import { badRequest, forbidden, json, notFound, unauthorized } from "@/lib/http";
+import {
+  evidenceKey,
+  EvidenceNotFound,
+  readEvidence,
+  sha256Buffer,
+  StorageNotConfigured,
+  storeEvidence,
+} from "@/lib/evidence-storage";
+import { badRequest, forbidden, json, notFound, readBodyWithLimit, unauthorized } from "@/lib/http";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -36,6 +43,7 @@ export async function GET(_request: Request, { params }: Params) {
     body = await readEvidence(person.photoKey);
   } catch (error) {
     if (error instanceof StorageNotConfigured) return json({ error: error.message }, 503);
+    if (error instanceof EvidenceNotFound) return notFound(error.message);
     throw error;
   }
   if (sha256Buffer(body) !== person.photoHash) {
@@ -62,10 +70,9 @@ export async function POST(request: Request, { params }: Params) {
   const target = await prisma.user.findFirst({ where: { id, orgId: user.orgId, role: "driver" }, select: { id: true } });
   if (!target) return notFound();
 
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_PHOTO_BYTES) return badRequest("Photo is larger than 1 MB.");
-  const buffer = Buffer.from(await request.arrayBuffer());
+  const buffer = await readBodyWithLimit(request, MAX_PHOTO_BYTES);
+  if (buffer === null) return json({ error: "Photo is larger than 1 MB." }, 413);
   if (!buffer.length) return badRequest("Empty upload.");
-  if (buffer.length > MAX_PHOTO_BYTES) return badRequest("Photo is larger than 1 MB.");
   const type = imageType(buffer);
   if (!type) return badRequest("Photo must be a JPEG, PNG, or WebP image.");
 

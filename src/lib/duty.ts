@@ -54,7 +54,7 @@ export type DutyInput = {
 export async function appendDuty(input: DutyInput): Promise<DutyEntry> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const head = await prisma.dutyEntry.findFirst({
-      where: { driverId: input.driverId },
+      where: { orgId: input.orgId, driverId: input.driverId },
       orderBy: { seq: "desc" },
     });
     const now = new Date();
@@ -84,16 +84,23 @@ export async function appendDuty(input: DutyInput): Promise<DutyEntry> {
   throw new Error("Could not append to the duty log. Try again.");
 }
 
+type DutyDb = Pick<Prisma.TransactionClient, "dutyEntry">;
+
 /** Status entries from the last 24 h plus the one in force when that window opened. */
-export async function recentStatusEntries(driverId: string, now = new Date()) {
+export async function recentStatusEntries(
+  orgId: string,
+  driverId: string,
+  now = new Date(),
+  db: DutyDb = prisma,
+) {
   const windowStart = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const [before, inside] = await Promise.all([
-    prisma.dutyEntry.findFirst({
-      where: { driverId, kind: "status", at: { lt: windowStart } },
+    db.dutyEntry.findFirst({
+      where: { orgId, driverId, kind: "status", at: { lt: windowStart } },
       orderBy: { seq: "desc" },
     }),
-    prisma.dutyEntry.findMany({
-      where: { driverId, kind: "status", at: { gte: windowStart } },
+    db.dutyEntry.findMany({
+      where: { orgId, driverId, kind: "status", at: { gte: windowStart } },
       orderBy: { seq: "asc" },
     }),
   ]);
@@ -107,8 +114,48 @@ export function hosOf(entries: Pick<DutyEntry, "status" | "at">[], now = new Dat
   );
 }
 
-export async function driverHos(driverId: string, now = new Date()) {
-  return hosOf(await recentStatusEntries(driverId, now), now);
+export async function driverHos(
+  orgId: string,
+  driverId: string,
+  now = new Date(),
+  db: DutyDb = prisma,
+) {
+  return hosOf(await recentStatusEntries(orgId, driverId, now, db), now);
+}
+
+/** Batched HOS summary for multiple drivers in one org (2 queries instead of 2*N). */
+export async function driversHos(orgId: string, driverIds: string[], now = new Date()): Promise<Map<string, HosSummary>> {
+  const result = new Map<string, HosSummary>();
+  if (driverIds.length === 0) return result;
+  const windowStart = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const [beforeRows, insideRows] = await Promise.all([
+    prisma.$queryRaw<{ driverId: string; status: DutyEntry["status"]; at: Date }[]>`
+      SELECT DISTINCT ON ("driverId") "driverId", "status", "at"
+      FROM "DutyEntry"
+      WHERE "orgId" = ${orgId}
+        AND "driverId" = ANY(${driverIds})
+        AND "kind" = 'status'
+        AND "at" < ${windowStart}
+      ORDER BY "driverId", "seq" DESC`,
+    prisma.dutyEntry.findMany({
+      where: { orgId, driverId: { in: driverIds }, kind: "status", at: { gte: windowStart } },
+      orderBy: [{ driverId: "asc" }, { seq: "asc" }],
+      select: { driverId: true, status: true, at: true },
+    }),
+  ]);
+  const byDriver = new Map<string, Pick<DutyEntry, "status" | "at">[]>();
+  for (const row of beforeRows) {
+    byDriver.set(row.driverId, [{ status: row.status, at: row.at }]);
+  }
+  for (const row of insideRows) {
+    const list = byDriver.get(row.driverId);
+    if (list) list.push({ status: row.status, at: row.at });
+    else byDriver.set(row.driverId, [{ status: row.status, at: row.at }]);
+  }
+  for (const id of driverIds) {
+    result.set(id, hosOf(byDriver.get(id) ?? [], now));
+  }
+  return result;
 }
 
 export class BreakRequired extends Error {
@@ -126,13 +173,13 @@ export class BreakRequired extends Error {
  * say what actually happened; it raises a violation alert instead.
  */
 export async function setDutyStatus(input: DutyInput & { status: DutyStatusName }) {
-  const summary = await driverHos(input.driverId);
+  const summary = await driverHos(input.orgId, input.driverId);
   if (summary.status === input.status && summary.since) return { entry: null, summary };
   if (input.status === "driving" && input.source !== "gps" && summary.breakOwed) {
     throw new BreakRequired(summary);
   }
   const entry = await appendDuty({ ...input, kind: "status" });
-  const after = await driverHos(input.driverId);
+  const after = await driverHos(input.orgId, input.driverId);
   await alertIfOverLimit(input.orgId, input.driverId, after);
   return { entry, summary: after };
 }
@@ -178,8 +225,8 @@ export async function alertIfOverLimit(orgId: string, driverId: string, summary:
 }
 
 /** Recomputes every hash in a driver's log. Returns the first broken link, if any. */
-export async function verifyDutyChain(driverId: string) {
-  const entries = await prisma.dutyEntry.findMany({ where: { driverId }, orderBy: { seq: "asc" } });
+export async function verifyDutyChain(orgId: string, driverId: string) {
+  const entries = await prisma.dutyEntry.findMany({ where: { orgId, driverId }, orderBy: { seq: "asc" } });
   let prev = GENESIS_HASH;
   for (const [index, entry] of entries.entries()) {
     const ok = entry.seq === index + 1 && entry.prevHash === prev && dutyHash(entry) === entry.hash;

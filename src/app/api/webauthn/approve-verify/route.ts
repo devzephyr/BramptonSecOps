@@ -99,7 +99,8 @@ export async function POST(request: Request) {
         where: { id: ceremony.caseId, orgId: user.orgId },
         include: { org: true },
       });
-      if (!row || row.revokedAt) return notFound();
+      if (!row || row.revokedAt || row.status === "revoked") return notFound();
+      if (row.status === "rejected") return forbidden("This case was rejected and cannot be approved.");
       if (row.status === "fully_approved") return forbidden("This case is already approved.");
       if (row.payloadHash !== ceremony.payloadHash) {
         return badRequest("The request changed after the approval started. Review it again.");

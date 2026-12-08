@@ -10,6 +10,7 @@ export type AuthedUser = User & {
 export async function requireUser(): Promise<AuthedUser | null> {
   const session = await readSession();
   if (!session) return null;
+  // tenancy: the org is checked against the signed session right below
   const user = await prisma.user.findUnique({
     where: { id: session.sub },
     include: {
@@ -50,15 +51,16 @@ export async function findAccount(username: string, org: string) {
   const handle = username.trim().toLowerCase();
   const orgKey = org.trim();
   if (!handle || !orgKey) return null;
-  const orgRow = await prisma.org.findFirst({
-    where: {
-      OR: [
-        { slug: orgKey },
-        { name: { equals: orgKey, mode: "insensitive" } },
-      ],
-    },
-    select: { id: true },
-  });
+  const orgRow =
+    (await prisma.org.findUnique({
+      where: { slug: orgKey.toLowerCase() },
+      select: { id: true },
+    })) ??
+    (await prisma.org.findFirst({
+      where: { name: { equals: orgKey, mode: "insensitive" } },
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    }));
   if (!orgRow) return null;
   return prisma.user.findFirst({
     where: {

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { hasRole, requireUser } from "@/lib/auth";
 import { oobComplete, parseOobAck } from "@/lib/cases";
 import { approvalProgress, MANAGERS, sameUserAlreadyApproved } from "@/lib/policy";
+import { isLoadAffectingType } from "@/lib/loads";
 import {
   badRequest,
   forbidden,
@@ -32,12 +33,28 @@ export async function POST(request: Request) {
   const row = await prisma.verifyCase.findFirst({
     where: { id: caseId, orgId: user.orgId },
   });
-  if (!row || row.revokedAt) return notFound();
+  if (!row || row.revokedAt || row.status === "revoked") return notFound();
+  if (row.status === "rejected") {
+    return forbidden("This case was rejected and cannot be approved.");
+  }
   if (row.status === "fully_approved") {
     return forbidden("This case is already approved.");
   }
   if (row.createdById === user.id) {
     return forbidden("The person who opened a case cannot approve it.");
+  }
+  if (isLoadAffectingType(row.requestType)) {
+    if (!row.loadId) {
+      return badRequest("This request needs a load before it can be approved. Open a new change request and pick the load.");
+    }
+    const load = await prisma.load.findFirst({
+      where: { id: row.loadId, orgId: user.orgId },
+      select: { id: true, currentStatus: true },
+    });
+    if (!load) return badRequest("The load for this request was not found.");
+    if (load.currentStatus === "arrived") {
+      return badRequest("This load is already delivered, so the change can't be applied.");
+    }
   }
 
   const steps = Array.isArray(row.oobStepsJson)

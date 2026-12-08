@@ -1,10 +1,14 @@
 import { prisma } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
-import { badRequest, json, notFound, unauthorized } from "@/lib/http";
+import { hasRole, requireUser } from "@/lib/auth";
+import { CASE_STAFF } from "@/lib/policy";
+import { badRequest, forbidden, jsonNoStore, notFound, unauthorized } from "@/lib/http";
 
 export async function GET(request: Request) {
   const user = await requireUser();
   if (!user) return unauthorized();
+  if (!hasRole(user, CASE_STAFF)) {
+    return forbidden("Only supplier or logistics staff can access messaging keys.");
+  }
 
   const targetId = new URL(request.url).searchParams.get("userId");
   if (!targetId) return badRequest("userId is required.");
@@ -52,5 +56,5 @@ export async function GET(request: Request) {
     });
   }
   if (devices.length === 0) return notFound("No encryption keys for that user yet.");
-  return json({ devices });
+  return jsonNoStore({ devices });
 }

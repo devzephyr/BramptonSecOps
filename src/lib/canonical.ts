@@ -26,6 +26,23 @@ export function challengeBytes(canonical: string, nonce: string): Uint8Array {
   return new Uint8Array(digest);
 }
 
+/** Safely extracts the WebAuthn challenge string from a client assertion/registration payload. */
+export function extractClientChallenge(response: unknown): string | null {
+  if (!response || typeof response !== "object") return null;
+  const inner = (response as { response?: unknown }).response;
+  if (!inner || typeof inner !== "object") return null;
+  const clientDataJSON = (inner as { clientDataJSON?: unknown }).clientDataJSON;
+  if (typeof clientDataJSON !== "string" || !clientDataJSON) return null;
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(clientDataJSON, "base64url").toString("utf8"),
+    ) as { challenge?: unknown };
+    return typeof parsed.challenge === "string" && parsed.challenge ? parsed.challenge : null;
+  } catch {
+    return null;
+  }
+}
+
 export function tokensEqual(a: string, b: string): boolean {
   const left = Buffer.from(a);
   const right = Buffer.from(b);

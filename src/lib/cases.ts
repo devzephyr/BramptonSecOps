@@ -64,16 +64,19 @@ export function mergeRequestedPatch(
   body: Record<string, unknown>,
 ): PayloadFields {
   const next = { ...current };
+  let added = 0;
   for (const source of [body.requested, body.requestedJson]) {
-    if (!source || typeof source !== "object") continue;
+    if (!source || typeof source !== "object" || Array.isArray(source)) continue;
     for (const [key, value] of Object.entries(source as Record<string, unknown>)) {
+      if (added >= 20) break;
       if (/^[a-z]{1,32}$/i.test(key) && typeof value === "string") {
         next[key] = value.trim().slice(0, 200);
+        added++;
       }
     }
   }
   for (const key of ["bank", "dock", "carrier", "seal"] as const) {
-    if (typeof body[key] === "string") next[key] = body[key] as string;
+    if (typeof body[key] === "string") next[key] = (body[key] as string).trim().slice(0, 200);
   }
   return next;
 }

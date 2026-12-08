@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { documentScope } from "@/lib/documents";
-import { readEvidence, sha256Buffer, StorageNotConfigured } from "@/lib/evidence-storage";
+import { EvidenceNotFound, readEvidence, sha256Buffer, StorageNotConfigured } from "@/lib/evidence-storage";
 import { forbidden, json, notFound, unauthorized } from "@/lib/http";
 
 type Params = { params: Promise<{ id: string }> };
@@ -14,6 +14,7 @@ export async function GET(_request: Request, { params }: Params) {
   if (!scope) return forbidden("Your role cannot view documents.");
   const { id } = await params;
 
+  // tenancy: documentScope() always filters on the user's orgId
   const asset = await prisma.evidenceAsset.findFirst({ where: { AND: [scope, { id }] } });
   if (!asset) return notFound();
 
@@ -22,6 +23,7 @@ export async function GET(_request: Request, { params }: Params) {
     body = await readEvidence(asset.r2Key);
   } catch (error) {
     if (error instanceof StorageNotConfigured) return json({ error: error.message }, 503);
+    if (error instanceof EvidenceNotFound) return notFound(error.message);
     throw error;
   }
   if (sha256Buffer(body) !== asset.contentHash) {

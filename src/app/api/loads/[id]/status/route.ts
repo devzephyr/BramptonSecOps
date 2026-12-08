@@ -60,7 +60,7 @@ export async function POST(request: Request, { params }: Params) {
 
   // "Rolling" means the driver is driving: refuse it while a break is owed, before anything changes.
   if (eventType === "rolling") {
-    const hos = await driverHos(user.id);
+    const hos = await driverHos(user.orgId, user.id);
     if (hos.breakOwed && hos.status !== "driving") {
       const blocked = new BreakRequired(hos);
       return json({ error: blocked.message, hos }, 409);
@@ -97,15 +97,17 @@ export async function POST(request: Request, { params }: Params) {
       })
     ).count === 1;
 
-  const claimed = await prisma.load.updateMany({ where: owned, data });
-  if (claimed.count !== 1) {
-    return forbidden("This load is assigned to another driver.");
+  if (!reachedFifteen && !arrivedEarly) {
+    const claimed = await prisma.load.updateMany({ where: owned, data });
+    if (claimed.count !== 1) {
+      return forbidden("This load is assigned to another driver.");
+    }
   }
   await claimIfUnassigned(load.id, user.id);
 
   if (eventType === "rolling" || eventType === "arrived") {
     try {
-      const hos = await driverHos(user.id);
+      const hos = await driverHos(user.orgId, user.id);
       const next = eventType === "rolling" ? "driving" : "on_duty";
       if (eventType === "rolling" || hos.status === "driving") {
         await setDutyStatus({

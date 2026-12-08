@@ -1,6 +1,7 @@
 import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { hasRole, requireUser } from "@/lib/auth";
+import { MANAGERS } from "@/lib/policy";
 import {
   badRequest,
   forbidden,
@@ -12,12 +13,11 @@ import {
 type Params = { params: Promise<{ id: string }> };
 
 const ROLES: Role[] = ["supplier", "logistics", "warehouse", "driver", "receiver", "admin"];
-const APPROVER: Role[] = ["logistics", "admin"];
 
 export async function PATCH(request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
-  if (!hasRole(user, APPROVER))
+  if (!hasRole(user, MANAGERS))
     return forbidden("Only logistics staff can edit teammates.");
   const { id } = await params;
 
@@ -57,8 +57,8 @@ export async function PATCH(request: Request, { params }: Params) {
     if (!target) return notFound();
 
     const touchesApprover =
-      APPROVER.includes(target.role) ||
-      (data.role && APPROVER.includes(data.role));
+      MANAGERS.includes(target.role) ||
+      (data.role && MANAGERS.includes(data.role));
     if (touchesApprover && user.role !== "admin" && target.id !== user.id) {
       return forbidden(
         "Only an admin can edit approvers or grant logistics or admin roles.",
@@ -67,7 +67,7 @@ export async function PATCH(request: Request, { params }: Params) {
     if (data.role && data.role !== target.role) {
       if (target.id === user.id)
         return forbidden("You cannot change your own role. Ask another admin.");
-      if (APPROVER.includes(data.role) && user.role !== "admin") {
+      if (MANAGERS.includes(data.role) && user.role !== "admin") {
         return forbidden("Only an admin can grant logistics or admin roles.");
       }
       if (target.role === "admin") {

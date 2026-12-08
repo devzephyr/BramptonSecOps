@@ -3,11 +3,13 @@ import { hasRole, requireUser } from "@/lib/auth";
 import {
   evidenceKey,
   MAX_EVIDENCE_BYTES,
+  resolveEvidenceContentType,
   sha256Buffer,
   StorageNotConfigured,
   storeEvidence,
 } from "@/lib/evidence-storage";
-import { badRequest, forbidden, json, unauthorized } from "@/lib/http";
+import { badRequest, forbidden, json, readBodyWithLimit, unauthorized } from "@/lib/http";
+import { driverMayAct } from "@/lib/loads";
 import { CASE_STAFF, CURRENCIES, DRIVER_DOC_TYPES, FINANCIAL_DOC_TYPES, isDocType, parseAmountCents } from "@/lib/policy";
 
 const TOO_LARGE = "File is larger than 4 MB.";
@@ -15,9 +17,12 @@ const TOO_LARGE = "File is larger than 4 MB.";
 export async function POST(request: Request) {
   const user = await requireUser();
   if (!user) return unauthorized();
+  if (!hasRole(user, [...CASE_STAFF, "receiver", "driver"])) {
+    return forbidden("Your role cannot upload documents.");
+  }
 
   const params = new URL(request.url).searchParams;
-  const label = (params.get("label") ?? "evidence").slice(0, 200);
+  const label = (params.get("label") ?? "evidence").trim().slice(0, 200) || "evidence";
   const caseId = params.get("caseId");
   const loadId = params.get("loadId");
   if (!caseId && !loadId && !hasRole(user, CASE_STAFF)) {
@@ -53,20 +58,28 @@ export async function POST(request: Request) {
   }
   if (loadId) {
     const load = await prisma.load.findFirst({
-      where: { id: loadId, orgId: user.orgId },
+      where: {
+        id: loadId,
+        orgId: user.orgId,
+        ...(user.role === "driver" ? driverMayAct(user.id) : {}),
+      },
       select: { id: true },
     });
-    if (!load) return badRequest("loadId is not in your org.");
+    if (!load) {
+      return user.role === "driver"
+        ? forbidden("You can only attach documents to loads assigned to you.")
+        : badRequest("loadId is not in your org.");
+    }
   }
 
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_EVIDENCE_BYTES) {
-    return badRequest(TOO_LARGE);
-  }
-  const buffer = Buffer.from(await request.arrayBuffer());
+  const buffer = await readBodyWithLimit(request, MAX_EVIDENCE_BYTES);
+  if (buffer === null) return json({ error: TOO_LARGE }, 413);
   if (!buffer.length) return badRequest("Empty upload.");
-  if (buffer.length > MAX_EVIDENCE_BYTES) return badRequest(TOO_LARGE);
 
-  const contentType = (request.headers.get("content-type") ?? "application/octet-stream").slice(0, 100);
+  const contentType = resolveEvidenceContentType(buffer, request.headers.get("content-type"));
+  if (!contentType) {
+    return badRequest("Unsupported file type. Upload a PDF, image, CSV, text, or Office document.");
+  }
   const key = evidenceKey(user.orgId, label);
   try {
     await storeEvidence(key, buffer, contentType);
@@ -75,30 +88,33 @@ export async function POST(request: Request) {
     throw error;
   }
 
-  const asset = await prisma.evidenceAsset.create({
-    data: {
-      orgId: user.orgId,
-      caseId,
-      loadId,
-      r2Key: key,
-      contentHash: sha256Buffer(buffer),
-      contentType,
-      label,
-      byteSize: buffer.length,
-      docType,
-      docNumber,
-      otherType,
-      amountCents,
-      currency: amountCents === null ? null : currency,
-      uploadedById: user.id,
-    },
-  });
-  if (caseId) {
-    await prisma.verifyCase.updateMany({
-      where: { id: caseId, orgId: user.orgId },
-      data: { matchesUploaded: true },
+  const asset = await prisma.$transaction(async (tx) => {
+    const created = await tx.evidenceAsset.create({
+      data: {
+        orgId: user.orgId,
+        caseId,
+        loadId,
+        r2Key: key,
+        contentHash: sha256Buffer(buffer),
+        contentType,
+        label,
+        byteSize: buffer.length,
+        docType,
+        docNumber,
+        otherType,
+        amountCents,
+        currency: amountCents === null ? null : currency,
+        uploadedById: user.id,
+      },
     });
-  }
+    if (caseId) {
+      await tx.verifyCase.updateMany({
+        where: { id: caseId, orgId: user.orgId },
+        data: { matchesUploaded: true },
+      });
+    }
+    return created;
+  });
 
   return json({ id: asset.id, contentHash: asset.contentHash, byteSize: asset.byteSize }, 201);
 }

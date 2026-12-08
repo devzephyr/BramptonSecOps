@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { hasRole, requireUser } from "@/lib/auth";
 import { forbidden, json, notFound, unauthorized } from "@/lib/http";
-import { MANAGERS } from "@/lib/policy";
+import { CASE_STAFF, MANAGERS } from "@/lib/policy";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -9,6 +9,9 @@ type Params = { params: Promise<{ id: string }> };
 export async function DELETE(_request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
+  if (!hasRole(user, CASE_STAFF)) {
+    return forbidden("Only supplier or logistics staff can manage templates.");
+  }
   const { id } = await params;
   const scenario = await prisma.scenario.findFirst({ where: { id, orgId: user.orgId }, select: { createdById: true } });
   if (!scenario) return notFound();

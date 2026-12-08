@@ -89,10 +89,13 @@ export async function POST(request: Request) {
   const onFileDomain = contact.domain;
   const onFile: PayloadFields = { ...contactOnFile(contact), ...loadFields };
   const requested: PayloadFields = { ...onFile };
-  if (body.requested && typeof body.requested === "object") {
+  if (body.requested && typeof body.requested === "object" && !Array.isArray(body.requested)) {
+    let added = 0;
     for (const [key, value] of Object.entries(body.requested as Record<string, unknown>)) {
+      if (added >= 20) break;
       if (/^[a-z]{1,32}$/i.test(key) && typeof value === "string" && value.trim()) {
         requested[key] = value.trim().slice(0, 200);
+        added++;
       }
     }
   }
@@ -118,37 +121,37 @@ export async function POST(request: Request) {
     onFileDomain,
   });
 
-  const created = await prisma.verifyCase.create({
-    data: {
-      orgId: user.orgId,
-      createdById: user.id,
-      contactId,
-      loadId,
-      requestType: requestType as RequestType,
-      counterparty,
-      rawText,
-      onFileJson: onFile,
-      requestedJson: requested,
-      flagsJson: meta.flags,
-      oobStepsJson: meta.oobSteps,
-      oobAckJson: parseOobAck(null, meta.oobSteps.length),
-      payloadCanonical: "",
-      payloadHash: "",
-      status: meta.status,
-      dualControl: meta.dualControl,
-      jevJson: meta.jev ?? undefined,
-    },
-    include: caseInclude,
-  });
-
-  const payload = buildCasePayload(created);
-  const updated = await prisma.verifyCase.update({
-    where: { id: created.id },
-    data: {
-      payloadCanonical: payload.canonical,
-      payloadHash: payload.payloadHash,
-    },
-    include: caseInclude,
+  const updated = await prisma.$transaction(async (tx) => {
+    const created = await tx.verifyCase.create({
+      data: {
+        orgId: user.orgId,
+        createdById: user.id,
+        contactId,
+        loadId,
+        requestType: requestType as RequestType,
+        counterparty,
+        rawText,
+        onFileJson: onFile,
+        requestedJson: requested,
+        flagsJson: meta.flags,
+        oobStepsJson: meta.oobSteps,
+        oobAckJson: parseOobAck(null, meta.oobSteps.length),
+        payloadCanonical: "",
+        payloadHash: "",
+        status: meta.status,
+        dualControl: meta.dualControl,
+        jevJson: meta.jev ?? undefined,
+      },
+    });
+    const payload = buildCasePayload(created);
+    return tx.verifyCase.update({
+      where: { id: created.id },
+      data: {
+        payloadCanonical: payload.canonical,
+        payloadHash: payload.payloadHash,
+      },
+      include: caseInclude,
+    });
   });
 
   await notifyApprovers(prisma, {

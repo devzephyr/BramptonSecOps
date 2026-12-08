@@ -1,8 +1,11 @@
-import { badRequest, json } from "@/lib/http";
+import { badRequest, json, tooManyRequests } from "@/lib/http";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { signSession, writeSessionCookie } from "@/lib/session";
 import { verifyAssertion } from "@/lib/webauthn";
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(request, "webauthn-signin-verify", 30, 5 * 60 * 1000);
+  if (!rate.allowed) return tooManyRequests(rate.retryAfterSec);
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;

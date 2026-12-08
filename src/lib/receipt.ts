@@ -55,6 +55,7 @@ export async function signReceipt(
 }
 
 export async function loadPublicReceipt(token: string) {
+  // tenancy: public by design; the unguessable token is the only key
   const receipt = await prisma.verifyReceipt.findUnique({
     where: { token },
     include: { case: { select: { revokedAt: true } } },

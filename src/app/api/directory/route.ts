@@ -16,6 +16,7 @@ export async function GET() {
   const rows = await prisma.directoryContact.findMany({
     where: { orgId: user.orgId },
     orderBy: { company: "asc" },
+    take: 500,
   });
   return json({ contacts: rows.map(serializeContact) });
 }

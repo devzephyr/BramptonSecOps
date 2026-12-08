@@ -58,6 +58,7 @@ export async function POST(request: Request, { params }: Params) {
   const now = new Date();
   const baseline = await prisma.positionPing.findFirst({
     where: {
+      orgId: user.orgId,
       loadId: id,
       recordedAt: { lte: new Date(now.getTime() - SPEED_BASELINE_MS), gte: new Date(now.getTime() - SPEED_WINDOW_MS) },
     },
@@ -77,7 +78,7 @@ export async function POST(request: Request, { params }: Params) {
   if (user.role === "driver") await claimIfUnassigned(id, user.id);
 
   const lastPing = await prisma.positionPing.findFirst({
-    where: { loadId: id },
+    where: { orgId: user.orgId, loadId: id },
     orderBy: { recordedAt: "desc" },
     select: { recordedAt: true },
   });
@@ -88,7 +89,7 @@ export async function POST(request: Request, { params }: Params) {
   }
 
   if (user.role === "driver") {
-    const hos = await driverHos(user.id, now);
+    const hos = await driverHos(user.orgId, user.id, now);
     const elapsed = baseline ? now.getTime() - baseline.recordedAt.getTime() : 0;
     const distance = baseline ? metersBetween(baseline, { lat, lng }) : 0;
     const driving = elapsed > 0 && distance >= MIN_MOVE_M && distance / (elapsed / 1000) >= DRIVING_SPEED_MPS;

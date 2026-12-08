@@ -12,6 +12,7 @@ export async function GET() {
   const lots = await prisma.inventoryLot.findMany({
     where: { orgId: user.orgId },
     orderBy: [{ location: "asc" }, { sku: "asc" }],
+    take: 500,
   });
 
   return json({

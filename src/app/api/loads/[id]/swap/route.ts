@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { hasRole, requireUser } from "@/lib/auth";
-import { setDutyStatus } from "@/lib/duty";
+import { BreakRequired, driverHos, setDutyStatus } from "@/lib/duty";
 import { badRequest, forbidden, json, notFound, unauthorized } from "@/lib/http";
 import { serializeLoad } from "@/lib/loads";
 import { MANAGERS } from "@/lib/policy";
@@ -26,11 +26,23 @@ export async function POST(_request: Request, { params }: Params) {
     if (!onLoad && !hasRole(user, MANAGERS)) return forbidden("Only the drivers on this load or logistics can swap.");
 
     const [resting, driving] = [load.driverUserId, load.coDriverUserId];
+    const moving = load.currentStatus === "rolling" || load.currentStatus === "fifteen_min";
+    if (moving) {
+      const incomingHos = await driverHos(user.orgId, driving, new Date(), tx);
+      if (incomingHos.breakOwed && incomingHos.status !== "driving") {
+        const blocked = new BreakRequired(incomingHos);
+        return json({ error: blocked.message, hos: incomingHos }, 409);
+      }
+    }
+
     const updated = await tx.load.update({
       where: { id },
       data: { driverUserId: driving, coDriverUserId: resting },
     });
-    const people = await tx.user.findMany({ where: { id: { in: [resting, driving] } }, select: { id: true, name: true } });
+    const people = await tx.user.findMany({
+      where: { orgId: user.orgId, id: { in: [resting, driving] } },
+      select: { id: true, name: true },
+    });
     const nameOf = new Map(people.map((person) => [person.id, person.name]));
     await tx.trackingEvent.create({
       data: {
@@ -54,7 +66,7 @@ export async function POST(_request: Request, { params }: Params) {
         emailStatus: "in-app",
       },
     });
-    return { updated, resting };
+    return { updated, resting, driving, moving };
   });
   if (result instanceof Response) return result;
 
@@ -70,5 +82,22 @@ export async function POST(_request: Request, { params }: Params) {
     lat: result.updated.lat,
     lng: result.updated.lng,
   });
+  if (result.moving) {
+    try {
+      await setDutyStatus({
+        orgId: user.orgId,
+        driverId: result.driving,
+        actorId: user.id,
+        kind: "status",
+        status: "driving",
+        source: "status",
+        loadId: id,
+        lat: result.updated.lat,
+        lng: result.updated.lng,
+      });
+    } catch (error) {
+      if (!(error instanceof BreakRequired)) throw error;
+    }
+  }
   return json(serializeLoad(result.updated));
 }

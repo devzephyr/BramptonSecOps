@@ -12,6 +12,8 @@ import {
   serializeCase,
   statusFromOob,
 } from "@/lib/cases";
+import { runHeuristics } from "@/lib/heuristics";
+import { jevClassify } from "@/lib/jev";
 import type { PayloadFields } from "@/lib/payload";
 import { CASE_STAFF, approvalProgress } from "@/lib/policy";
 
@@ -53,9 +55,12 @@ export async function PATCH(request: Request, { params }: Params) {
     if (!(await lockCase(tx, id, user.orgId))) return notFound();
     const row = await tx.verifyCase.findFirst({
       where: { id, orgId: user.orgId },
-      include: caseInclude,
+      include: { ...caseInclude, contact: { select: { numberOnFile: true, domain: true } } },
     });
-    if (!row || row.revokedAt) return notFound();
+    if (!row || row.revokedAt || row.status === "revoked") return notFound();
+    if (row.status === "rejected") {
+      return forbidden("This case was rejected and cannot be edited.");
+    }
     if (row.status === "fully_approved") {
       return forbidden("This case is already approved.");
     }
@@ -103,6 +108,8 @@ export async function PATCH(request: Request, { params }: Params) {
     let payloadCanonical = row.payloadCanonical;
     let payloadHash = row.payloadHash;
     let status = statusFromOob(ack);
+    let flagsJson = row.flagsJson;
+    let jevJson = row.jevJson;
 
     if (patchTouchesPayload(body)) {
       requested = mergeRequestedPatch(requested, body);
@@ -114,6 +121,14 @@ export async function PATCH(request: Request, { params }: Params) {
       payloadHash = payload.payloadHash;
       ack = parseOobAck(null, steps.length);
       status = "flagged";
+      flagsJson = runHeuristics({
+        rawText: row.rawText,
+        requestType: row.requestType,
+        onFileDomain: row.contact?.domain,
+        onFile: row.onFileJson as PayloadFields,
+        requested,
+      });
+      jevJson = jevClassify(row.rawText, row.requestType);
     } else if (status === "pending_approval") {
       const prior = await tx.approvalAttestation.findMany({
         where: { caseId: row.id, payloadHash },
@@ -136,6 +151,8 @@ export async function PATCH(request: Request, { params }: Params) {
         oobAckJson: ack,
         payloadCanonical,
         payloadHash,
+        flagsJson: flagsJson ?? undefined,
+        jevJson: jevJson ?? undefined,
         status,
       },
       include: caseInclude,

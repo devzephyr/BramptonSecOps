@@ -11,12 +11,15 @@ const MAX_DAYS = 14;
 
 /** Drivers read their own log; managers and admins read any driver's in the org. */
 async function driverFor(user: AuthedUser, id: string) {
-  if (user.role === "driver" && user.id !== id) return null;
-  if (user.role !== "driver" && !hasRole(user, MANAGERS)) return null;
   return prisma.user.findFirst({
     where: { id, orgId: user.orgId, role: "driver" },
     select: { id: true, name: true, photoHash: true },
   });
+}
+
+function canAccessDutyLog(user: AuthedUser, id: string): boolean {
+  if (user.role === "driver") return user.id === id;
+  return hasRole(user, MANAGERS);
 }
 
 function coordinate(value: unknown, limit: number) {
@@ -27,8 +30,15 @@ export async function GET(request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
   const { id } = await params;
+  if (!canAccessDutyLog(user, id)) {
+    return forbidden(
+      user.role === "driver"
+        ? "You can only read your own log."
+        : "Only drivers and managers can read duty logs.",
+    );
+  }
   const driver = await driverFor(user, id);
-  if (!driver) return user.role === "driver" ? forbidden("You can only read your own log.") : notFound();
+  if (!driver) return notFound();
 
   const days = Math.min(Math.max(Number(new URL(request.url).searchParams.get("days")) || 1, 1), MAX_DAYS);
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
@@ -38,13 +48,16 @@ export async function GET(request: Request, { params }: Params) {
       orderBy: { seq: "desc" },
       take: 1000,
     }),
-    driverHos(id),
-    verifyDutyChain(id),
+    driverHos(user.orgId, id),
+    verifyDutyChain(user.orgId, id),
   ]);
-  const actors = await prisma.user.findMany({
-    where: { orgId: user.orgId, id: { in: [...new Set(entries.map((entry) => entry.actorId))] } },
-    select: { id: true, name: true },
-  });
+  const actorIds = [...new Set(entries.map((entry) => entry.actorId))];
+  const actors = actorIds.length
+    ? await prisma.user.findMany({
+        where: { orgId: user.orgId, id: { in: actorIds } },
+        select: { id: true, name: true },
+      })
+    : [];
   const nameOf = new Map(actors.map((actor) => [actor.id, actor.name]));
   return json({
     driver: { id: driver.id, name: driver.name, photoVersion: driver.photoHash?.slice(0, 12) ?? null },
@@ -63,8 +76,15 @@ export async function POST(request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
   const { id } = await params;
+  if (!canAccessDutyLog(user, id)) {
+    return forbidden(
+      user.role === "driver"
+        ? "You can only write your own log."
+        : "Only drivers and managers can write to duty logs.",
+    );
+  }
   const driver = await driverFor(user, id);
-  if (!driver) return user.role === "driver" ? forbidden("You can only write your own log.") : notFound();
+  if (!driver) return notFound();
 
   let body: Record<string, unknown>;
   try {

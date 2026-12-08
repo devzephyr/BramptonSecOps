@@ -9,7 +9,7 @@ import {
   type VerifiedAuthenticationResponse,
 } from "@simplewebauthn/server";
 import { prisma } from "@/lib/db";
-import { challengeBytes, sha256Hex } from "@/lib/canonical";
+import { challengeBytes, extractClientChallenge, sha256Hex } from "@/lib/canonical";
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 
@@ -42,12 +42,13 @@ export async function storeChallenge(input: {
   });
 }
 
-export async function markChallengeUsed(challenge: string, kind: string) {
+export async function markChallengeUsed(challenge: string, kind: string, userId?: string) {
   const now = new Date();
   const result = await prisma.webAuthnChallenge.updateMany({
     where: {
       challenge,
       kind,
+      ...(userId ? { userId } : {}),
       usedAt: null,
       expiresAt: { gt: now },
     },
@@ -55,6 +56,8 @@ export async function markChallengeUsed(challenge: string, kind: string) {
   });
   return result.count === 1;
 }
+
+export { extractClientChallenge };
 
 export async function registrationOptions(user: {
   id: string;
@@ -96,19 +99,10 @@ export async function verifyRegistration(input: {
   /** When set, the matching unexpired enrollment code is consumed with the credential write. */
   enrollmentHash?: string;
 }) {
+  const challenge = extractClientChallenge(input.response);
+  if (!challenge) throw new Error("Challenge missing or malformed.");
   const body = input.response as RegistrationResponseJSON;
-  const clientData = JSON.parse(
-    Buffer.from(body.response.clientDataJSON, "base64url").toString("utf8"),
-  ) as { challenge?: string };
-  const challenge = clientData.challenge;
-  if (!challenge) throw new Error("Challenge missing.");
-  const issued = await prisma.webAuthnChallenge.findFirst({
-    where: { challenge, kind: "register", usedAt: null },
-  });
-  if (!issued || issued.userId !== input.userId) {
-    throw new Error("Challenge expired or already used.");
-  }
-  if (!(await markChallengeUsed(challenge, "register"))) {
+  if (!(await markChallengeUsed(challenge, "register", input.userId))) {
     throw new Error("Challenge expired or already used.");
   }
   const verification = await verifyRegistrationResponse({
@@ -125,6 +119,7 @@ export async function verifyRegistration(input: {
     verification.registrationInfo;
   await prisma.$transaction(async (tx) => {
     if (input.enrollmentHash) {
+      // tenancy: keyed by user id plus that user's one-time enrollment code
       const consumed = await tx.user.updateMany({
         where: {
           id: input.userId,
@@ -182,11 +177,15 @@ export async function verifyAssertion(input: {
   expectedChallenge?: string;
   userId?: string;
 }): Promise<VerifiedAuthenticationResponse> {
+  const clientChallenge = extractClientChallenge(input.response);
   const body = input.response as AuthenticationResponseJSON;
-  const clientData = JSON.parse(
-    Buffer.from(body.response.clientDataJSON, "base64url").toString("utf8"),
-  ) as { challenge?: string };
-  const challenge = input.expectedChallenge ?? clientData.challenge;
+  if (!clientChallenge || typeof body.id !== "string" || !body.id) {
+    throw new Error("Passkey response is missing required fields.");
+  }
+  if (input.expectedChallenge && clientChallenge !== input.expectedChallenge) {
+    throw new Error("Challenge mismatch.");
+  }
+  const challenge = input.expectedChallenge ?? clientChallenge;
   if (!challenge || !(await markChallengeUsed(challenge, input.kind))) {
     throw new Error("Challenge expired or already used.");
   }

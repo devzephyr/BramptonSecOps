@@ -1,9 +1,14 @@
 import { prisma } from "@/lib/db";
 import { findAccount, hashEnrollmentCode, requireUser } from "@/lib/auth";
-import { badRequest, forbidden, json, notFound } from "@/lib/http";
+import { tokensEqual } from "@/lib/canonical";
+import { badRequest, forbidden, json, notFound, tooManyRequests } from "@/lib/http";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyRegistration } from "@/lib/webauthn";
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(request, "webauthn-reg-verify", 15, 5 * 60 * 1000);
+  if (!rate.allowed) return tooManyRequests(rate.retryAfterSec);
+
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
@@ -34,7 +39,7 @@ export async function POST(request: Request) {
       !user.enrollmentTokenHash ||
       !user.enrollmentTokenExpires ||
       user.enrollmentTokenExpires < new Date() ||
-      hashEnrollmentCode(code) !== user.enrollmentTokenHash
+      !tokensEqual(hashEnrollmentCode(code), user.enrollmentTokenHash)
     ) {
       return forbidden("An enrollment code from your admin is required.");
     }

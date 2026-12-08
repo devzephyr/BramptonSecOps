@@ -12,12 +12,17 @@ async function orgCase(id: string, orgId: string) {
   });
 }
 
+const ENVELOPE_KEY_RE = /^[A-Za-z0-9_-]{1,64}(\.\d{1,10})?$/;
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 /** `from` is the sender's device, so readers decrypt with the right session instead of guessing. */
 function validEnvelopes(value: unknown): value is Record<string, { type: number; body: string; from?: number }> {
-  if (typeof value !== "object" || value === null) return false;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const entries = Object.entries(value as Record<string, unknown>);
   if (entries.length === 0 || entries.length > 25) return false;
-  return entries.every(([, env]) => {
+  return entries.every(([key, env]) => {
+    if (FORBIDDEN_KEYS.has(key) || !ENVELOPE_KEY_RE.test(key)) return false;
+    if (typeof env !== "object" || env === null || Array.isArray(env)) return false;
     const row = env as Record<string, unknown>;
     return (
       (row.type === 1 || row.type === 3) &&
@@ -25,7 +30,7 @@ function validEnvelopes(value: unknown): value is Record<string, { type: number;
       row.body.length > 0 &&
       row.body.length < 20000 &&
       /^[A-Za-z0-9+/=]+$/.test(row.body) &&
-      (row.from === undefined || (Number.isInteger(row.from) && (row.from as number) > 0))
+      (row.from === undefined || (Number.isInteger(row.from) && (row.from as number) > 0 && (row.from as number) <= 0x7fffffff))
     );
   });
 }
@@ -39,9 +44,11 @@ export async function GET(_request: Request, { params }: Params) {
 
   const rows = await prisma.message.findMany({
     where: { orgId: user.orgId, caseId: id },
-    orderBy: { createdAt: "asc" },
+    orderBy: { createdAt: "desc" },
+    take: 200,
     include: { sender: { select: { id: true, name: true, role: true } } },
   });
+  rows.reverse();
   return json({
     messages: rows.map((row) => ({
       id: row.id,

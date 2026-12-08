@@ -214,6 +214,7 @@ export function driverMayAct(userId: string): Prisma.LoadWhereInput {
 
 /** The first driver to post on an unassigned load takes the wheel; a co-driver never displaces the driver. */
 export function claimIfUnassigned(loadId: string, userId: string) {
+  // tenancy: callers check the load is in the user's org before claiming it
   return prisma.load.updateMany({
     where: {
       id: loadId,

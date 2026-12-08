@@ -12,6 +12,7 @@ export async function GET() {
   const loads = await prisma.load.findMany({
     where: { orgId: user.orgId },
     orderBy: { createdAt: "desc" },
+    take: 200,
   });
 
   return json({ loads: loads.map((row) => serializeLoad(row)) });

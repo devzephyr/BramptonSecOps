@@ -1,11 +1,14 @@
 import { findAccount } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { badRequest, json, notFound } from "@/lib/http";
+import { badRequest, json, notFound, tooManyRequests } from "@/lib/http";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { authenticationOptions } from "@/lib/webauthn";
 
 const NO_ACCOUNT = "No account matches that username and organization.";
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(request, "webauthn-signin-opt", 30, 5 * 60 * 1000);
+  if (!rate.allowed) return tooManyRequests(rate.retryAfterSec);
   let body: Record<string, unknown> = {};
   try {
     if (request.headers.get("content-length") !== "0") {

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { enrollmentExpiry, newEnrollmentCode } from "@/lib/auth";
-import { badRequest, isUniqueViolation, json } from "@/lib/http";
+import { badRequest, isUniqueViolation, json, tooManyRequests } from "@/lib/http";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 function slugify(name: string): string {
   const base =
@@ -19,6 +20,9 @@ function validUsername(value: unknown): value is string {
 }
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(request, "org-create", 5, 15 * 60 * 1000);
+  if (!rate.allowed) return tooManyRequests(rate.retryAfterSec);
+
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
@@ -40,6 +44,14 @@ export async function POST(request: Request) {
     return badRequest("Username must be 3 to 32 characters: letters, numbers, dot, dash, underscore.");
   }
   const username = (body.username as string).trim().toLowerCase();
+
+  const existingName = await prisma.org.findFirst({
+    where: { name: { equals: name, mode: "insensitive" } },
+    select: { id: true },
+  });
+  if (existingName) {
+    return badRequest("An organization with that name already exists.");
+  }
 
   const base = slugify(name);
   for (let attempt = 0; attempt < 5; attempt++) {

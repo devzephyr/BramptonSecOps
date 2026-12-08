@@ -16,6 +16,7 @@ export async function GET(request: Request) {
   const caseId = params.get("caseId");
   const loadId = params.get("loadId");
 
+  // tenancy: documentScope() always filters on the user's orgId
   const rows = await prisma.evidenceAsset.findMany({
     where: {
       AND: [
@@ -45,19 +46,29 @@ export async function GET(request: Request) {
     },
   });
 
+  const loadIds = [...new Set(rows.flatMap((row) => (row.loadId ? [row.loadId] : [])))];
+  const caseIds = [...new Set(rows.flatMap((row) => (row.caseId ? [row.caseId] : [])))];
+  const uploaderIds = [...new Set(rows.flatMap((row) => (row.uploadedById ? [row.uploadedById] : [])))];
+
   const [loads, cases, uploaders] = await Promise.all([
-    prisma.load.findMany({
-      where: { orgId: user.orgId, id: { in: rows.flatMap((row) => (row.loadId ? [row.loadId] : [])) } },
-      select: { id: true, loadRef: true },
-    }),
-    prisma.verifyCase.findMany({
-      where: { orgId: user.orgId, id: { in: rows.flatMap((row) => (row.caseId ? [row.caseId] : [])) } },
-      select: { id: true, counterparty: true },
-    }),
-    prisma.user.findMany({
-      where: { orgId: user.orgId, id: { in: rows.flatMap((row) => (row.uploadedById ? [row.uploadedById] : [])) } },
-      select: { id: true, name: true },
-    }),
+    loadIds.length
+      ? prisma.load.findMany({
+          where: { orgId: user.orgId, id: { in: loadIds } },
+          select: { id: true, loadRef: true },
+        })
+      : [],
+    caseIds.length
+      ? prisma.verifyCase.findMany({
+          where: { orgId: user.orgId, id: { in: caseIds } },
+          select: { id: true, counterparty: true },
+        })
+      : [],
+    uploaderIds.length
+      ? prisma.user.findMany({
+          where: { orgId: user.orgId, id: { in: uploaderIds } },
+          select: { id: true, name: true },
+        })
+      : [],
   ]);
   const loadRef = new Map(loads.map((load) => [load.id, load.loadRef]));
   const counterparty = new Map(cases.map((kase) => [kase.id, kase.counterparty]));
