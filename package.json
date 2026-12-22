@@ -10,6 +10,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:ban-list": "node scripts/ban-list.mjs",
+    "check:ui": "node scripts/ui-lint.mjs",
     "check:tenancy": "node scripts/tenancy-check.mjs",
     "check:logic": "tsx scripts/logic-check.ts"
   },

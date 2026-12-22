@@ -13,6 +13,7 @@ jobs:
         with:
           node-version: "22"
       - run: node scripts/ban-list.mjs
+      - run: node scripts/ui-lint.mjs
 
   checks:
     runs-on: ubuntu-latest
