@@ -79,7 +79,7 @@ export function LoadDialog({ load, onClose }: { load: Load | null; onClose: () =
             {t.load} {load?.loadRef ?? ""}
           </DialogTitle>
           <DialogDescription>
-            {load?.commodity} · {load?.origin} → {load?.destination}
+            {load?.commodity}, {load?.origin} → {load?.destination}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-2">
@@ -105,7 +105,7 @@ export function LoadDialog({ load, onClose }: { load: Load | null; onClose: () =
               <Row label={t.seal} value={load.seal} mono />
               <Row label={t.eta} value={load.eta} />
               <Row label={t.carrier} value={load.carrier} />
-              <Row label={t.trailerPlate} value={[load.trailer, load.plate].filter(Boolean).join(" · ")} mono />
+              <Row label={t.trailerPlate} value={[load.trailer, load.plate].filter(Boolean).join(", ")} mono />
               <Row label={t.setpoint} value={load.setpoint} mono />
               {load.lat != null && load.lng != null && (
                 <>
@@ -152,7 +152,7 @@ export function LoadDialog({ load, onClose }: { load: Load | null; onClose: () =
                 ) : (
                   <ol className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
                     {events.map((event) => (
-                      <li key={event.id} className="text-xs">
+                      <li key={event.id} className="flex flex-wrap gap-x-2 text-xs">
                         <span className="font-medium">
                           {event.eventType === "handoff"
                             ? t.eventHandoff
@@ -164,11 +164,9 @@ export function LoadDialog({ load, onClose }: { load: Load | null; onClose: () =
                               ? t.eventUpdated
                               : loadStatusTitle(event.eventType, t)}
                         </span>
-                        {event.note ? ` · ${event.note}` : ""}
-                        <span className="text-muted-foreground">
-                          {" "}
-                          · {event.actor} · {timeAgo(event.createdAt, t)}
-                        </span>
+                        {event.note && <span>{event.note}</span>}
+                        <span className="text-muted-foreground">{event.actor}</span>
+                        <span className="text-muted-foreground">{timeAgo(event.createdAt, t)}</span>
                       </li>
                     ))}
                   </ol>

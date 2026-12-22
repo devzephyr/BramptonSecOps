@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { CopyButton } from "@/components/desk/copy-button";
+import { LanguageToggle } from "@/components/desk/language-toggle";
 import { ThemeToggle } from "@/components/desk/theme-toggle";
 import {
   createOrg,
@@ -41,7 +42,7 @@ function ReceiptPreview() {
   );
   return (
     <figure className="relative w-full max-w-sm rounded-xl border bg-card p-6 font-mono text-xs shadow-sm">
-      <figcaption className="mb-4 text-[0.7rem] tracking-[0.2em] text-muted-foreground uppercase">
+      <figcaption className="mb-4 font-sans text-sm text-muted-foreground">
         {t.receiptTitle}
       </figcaption>
       <p className="mb-4 font-sans text-base font-semibold">{t.receiptChange}</p>
@@ -60,7 +61,7 @@ function ReceiptPreview() {
       </div>
       <span
         aria-hidden
-        className="absolute top-4 right-5 rotate-6 rounded-md border-2 border-success px-2 py-1 font-sans text-sm font-bold tracking-wider text-success uppercase opacity-80"
+        className="absolute top-4 right-5 rotate-6 rounded-md border-2 border-success px-2 py-1 font-sans text-sm font-bold text-success opacity-80"
       >
         {t.receiptStamp}
       </span>
@@ -69,7 +70,7 @@ function ReceiptPreview() {
 }
 
 export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
-  const { lang, setLang, t } = useI18n();
+  const { t } = useI18n();
   const [mode, setMode] = useState<Mode>("sign-in");
   const [username, setUsername] = useState("");
   const [org, setOrg] = useState("");
@@ -86,7 +87,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
   const [newUsername, setNewUsername] = useState("");
 
   useEffect(() => {
-    document.title = `${t.signIn} · ${t.brand}`;
+    document.title = `${t.brand}: ${t.signIn}`;
   }, [t]);
 
   function switchMode(next: Mode) {
@@ -230,22 +231,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
       <div className="flex flex-col">
         <header className="flex items-center gap-2 px-6 py-4">
           <p className="mr-auto font-heading text-lg font-semibold lg:invisible">{t.brand}</p>
-          <Button
-            size="sm"
-            variant={lang === "en" ? "default" : "outline"}
-            aria-pressed={lang === "en"}
-            onClick={() => setLang("en")}
-          >
-            EN
-          </Button>
-          <Button
-            size="sm"
-            variant={lang === "fr" ? "default" : "outline"}
-            aria-pressed={lang === "fr"}
-            onClick={() => setLang("fr")}
-          >
-            FR
-          </Button>
+          <LanguageToggle />
           <ThemeToggle />
         </header>
 

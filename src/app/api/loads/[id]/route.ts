@@ -237,7 +237,7 @@ export async function PATCH(request: Request, { params }: Params) {
         orgId: user.orgId,
         loadId: id,
         eventType: driverChanged || coDriverChanged ? "handoff" : "updated",
-        rawNote: parts.join(" · "),
+        rawNote: parts.join(", "),
         actorId: user.id,
       },
     });
@@ -266,7 +266,7 @@ export async function PATCH(request: Request, { params }: Params) {
           role: "driver",
           kind: "load_assigned",
           title: `Load ${updated.loadRef} handed to you`,
-          body: `${updated.commodity} · ${route}${handoffNote ? ` · pick up at ${handoffNote}` : ""}. Assigned by ${user.name}.`,
+          body: `${updated.commodity}, ${route}.${handoffNote ? ` Pick up at ${handoffNote}.` : ""} Assigned by ${user.name}.`,
           href: "/driver",
           emailStatus: "in-app",
         });
@@ -293,7 +293,7 @@ export async function PATCH(request: Request, { params }: Params) {
           role: "driver",
           kind: "load_assigned",
           title: `Load ${updated.loadRef}: you are the co-driver`,
-          body: `${updated.commodity} · ${updated.origin} → ${updated.destination}. Assigned by ${user.name}.`,
+          body: `${updated.commodity}, ${updated.origin} → ${updated.destination}. Assigned by ${user.name}.`,
           href: "/driver",
           emailStatus: "in-app",
         },

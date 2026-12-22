@@ -100,12 +100,10 @@ export type Messages = {
   noAlerts: string;
   holdCall: string;
   notApproval: string;
-  signedInAs: string;
   signInWithPasskey: string;
   username: string;
   usernamePlaceholder: string;
   team: string;
-  teamHint: string;
   addTeammate: string;
   addTeammateHint: string;
   teammateAdded: string;
@@ -154,9 +152,7 @@ export type Messages = {
   loadsHint: string;
   incomingHint: string;
   yardTraffic: string;
-  yardTrafficHint: string;
   inventory: string;
-  inventoryHint: string;
   sku: string;
   quantity: string;
   location: string;
@@ -167,7 +163,6 @@ export type Messages = {
   podSaved: string;
   pickLoad: string;
   liveLocation: string;
-  liveLocationHint: string;
   noLive: string;
   lastKnown: string;
   startTrip: string;
@@ -246,7 +241,6 @@ export type Messages = {
   phoneOnlyTitle: string;
   phoneOnlyBody: string;
   submitted: string;
-  submittedBody: string;
   emptyDirectory: string;
   emptyDirectorySupplier: string;
   emptyDirectoryManager: string;
@@ -258,7 +252,6 @@ export type Messages = {
   transit: string;
   account: string;
   contactAdded: string;
-  caseLabel: string;
   checkingHash: string;
   hashVerified: string;
   hashMismatch: string;
@@ -318,7 +311,6 @@ export type Messages = {
   eventHandoff: string;
   eventUpdated: string;
   fleet: string;
-  fleetHint: string;
   dutyStatus: string;
   dutyOff: string;
   dutySleeper: string;
@@ -333,6 +325,7 @@ export type Messages = {
   overLimit: string;
   hosRule: string;
   dutyLog: string;
+  dutyLogToday: string;
   dutyLogHint: string;
   chainIntact: string;
   chainBroken: string;
@@ -448,7 +441,7 @@ const en: Messages = {
   orgReady: "Your organization is ready",
   orgReadyBody: "Save this enrollment code. It is shown once. Then create your passkey below.",
   receiptTitle: "Verification receipt",
-  receiptChange: "Bank change · Maple Malt",
+  receiptChange: "Bank change for Maple Malt",
   receiptOnFile: "Account on file",
   receiptRequested: "Requested",
   receiptApprovals: "Approvals",
@@ -503,12 +496,10 @@ const en: Messages = {
   noAlerts: "No alerts yet.",
   holdCall: "Complete each step and name who you spoke with to continue.",
   notApproval: "Proof of delivery only.",
-  signedInAs: "Signed in:",
   signInWithPasskey: "Sign in with passkey",
   username: "Username",
   usernamePlaceholder: "First name, lower case",
   team: "Team",
-  teamHint: "Everyone in your organization, and whether they have set up secure messaging.",
   addTeammate: "Add teammate",
   addTeammateHint: "They sign in with this username and your organization, then create their passkey.",
   teammateAdded: "Teammate added:",
@@ -557,9 +548,7 @@ const en: Messages = {
   loadsHint: "Docks and seals shown here only change through an approved change request.",
   incomingHint: "Loads on their way to you. A dock only changes after a change request is fully approved.",
   yardTraffic: "Yard traffic",
-  yardTrafficHint: "Drivers arriving to pick up or drop off. Statuses are reported by the driver.",
   inventory: "Inventory on hand",
-  inventoryHint: "Lots currently stored in this warehouse.",
   sku: "SKU",
   quantity: "Qty",
   location: "Location",
@@ -570,7 +559,6 @@ const en: Messages = {
   podSaved: "Photo saved.",
   pickLoad: "Pick a load",
   liveLocation: "Live location",
-  liveLocationHint: "Loads whose drivers are sharing their location right now.",
   noLive: "No driver is sharing their location right now.",
   lastKnown: "Last known",
   startTrip: "Share my location",
@@ -656,10 +644,9 @@ const en: Messages = {
   sealPending: "not sent yet",
   sealed: "sent and locked",
   sealHint: "Once sent, the request is locked. Logistics checks it before anyone approves.",
-  phoneOnlyTitle: "Confirm by phone, not email",
+  phoneOnlyTitle: "Confirm by phone",
   phoneOnlyBody: "This request never goes out by email. Confirm by calling the number on file:",
   submitted: "Sent to logistics",
-  submittedBody: "Sent to the logistics board for review.",
   emptyDirectory: "No counterparties on file yet",
   emptyDirectorySupplier: "Ask logistics staff to add counterparties in the Directory tab.",
   emptyDirectoryManager: "Add the companies you deal with, using the phone number you already trust.",
@@ -671,7 +658,6 @@ const en: Messages = {
   transit: "Transit",
   account: "Account",
   contactAdded: "Partner added",
-  caseLabel: "Case",
   checkingHash: "Checking…",
   hashVerified: "Unchanged since sent",
   hashMismatch: "Changed after it was sent",
@@ -694,7 +680,7 @@ const en: Messages = {
   reportDelay: "Report a delay",
   delivered: "Delivered",
   deliveredBody: "Hand the paperwork to receiving. Nothing else is needed from you for this load.",
-  trailerPlate: "Trailer · plate",
+  trailerPlate: "Trailer and plate",
   sharingPosition: "Sharing",
   yourLoads: "Your loads",
   showAllLoads: "Show all",
@@ -731,7 +717,6 @@ const en: Messages = {
   eventHandoff: "Handoff",
   eventUpdated: "Edited",
   fleet: "Fleet",
-  fleetHint: "Every driver, their driving time, and where their loads are. Updates automatically.",
   dutyStatus: "Duty status",
   dutyOff: "Off duty",
   dutySleeper: "Sleeper berth",
@@ -746,6 +731,7 @@ const en: Messages = {
   overLimit: "Over the limit by",
   hosRule: "Rule: a 30-minute break after 8 hours of driving.",
   dutyLog: "Duty log",
+  dutyLogToday: "Today's duty log",
   dutyLogHint: "Each entry is timed automatically and can't be edited or back-dated. To fix a mistake, add a note; the original entry stays.",
   chainIntact: "Log verified, no entry altered",
   chainBroken: "Log altered at entry",
@@ -882,7 +868,7 @@ const fr: Messages = {
   orgReady: "Votre organisation est prête",
   orgReadyBody: "Conservez ce code d’inscription. Il n’est affiché qu’une fois. Créez ensuite votre clé d’accès ci-dessous.",
   receiptTitle: "Reçu de vérification",
-  receiptChange: "Changement bancaire · Maple Malt",
+  receiptChange: "Changement bancaire pour Maple Malt",
   receiptOnFile: "Compte au dossier",
   receiptRequested: "Demandé",
   receiptApprovals: "Approbations",
@@ -937,12 +923,10 @@ const fr: Messages = {
   noAlerts: "Aucune alerte pour l’instant.",
   holdCall: "Terminez chaque étape et indiquez à qui vous avez parlé pour continuer.",
   notApproval: "Preuve de livraison uniquement.",
-  signedInAs: "Connecté :",
   signInWithPasskey: "Connexion avec clé d’accès",
   username: "Nom d’utilisateur",
   usernamePlaceholder: "Prénom, en minuscules",
   team: "Équipe",
-  teamHint: "Toutes les personnes de votre organisation, et si elles ont activé la messagerie sécurisée.",
   addTeammate: "Ajouter un collègue",
   addTeammateHint: "Cette personne se connecte avec ce nom d’utilisateur et votre organisation, puis crée sa clé d’accès.",
   teammateAdded: "Collègue ajouté :",
@@ -991,9 +975,7 @@ const fr: Messages = {
   loadsHint: "Les quais et scellés affichés ici ne changent que par une demande de changement approuvée.",
   incomingHint: "Les chargements en route vers vous. Un quai ne change qu'après l'approbation complète d'une demande de changement.",
   yardTraffic: "Circulation à la cour",
-  yardTrafficHint: "Les chauffeurs qui arrivent pour un ramassage ou une livraison. Les statuts sont indiqués par le chauffeur.",
   inventory: "Inventaire sur place",
-  inventoryHint: "Lots actuellement entreposés dans cet entrepôt.",
   sku: "UGS",
   quantity: "Qté",
   location: "Emplacement",
@@ -1004,7 +986,6 @@ const fr: Messages = {
   podSaved: "Photo enregistrée.",
   pickLoad: "Choisir un chargement",
   liveLocation: "Position en direct",
-  liveLocationHint: "Les chargements dont le chauffeur partage sa position en ce moment.",
   noLive: "Aucun chauffeur ne partage sa position en ce moment.",
   lastKnown: "Dernière position",
   startTrip: "Partager ma position",
@@ -1091,10 +1072,9 @@ const fr: Messages = {
   sealPending: "pas encore envoyée",
   sealed: "envoyée et verrouillée",
   sealHint: "Une fois envoyée, la demande est verrouillée. La logistique la vérifie avant toute approbation.",
-  phoneOnlyTitle: "Confirmez par téléphone, pas par courriel",
+  phoneOnlyTitle: "Confirmez par téléphone",
   phoneOnlyBody: "Cette demande ne passe jamais par courriel. Confirmez en appelant le numéro au dossier :",
   submitted: "Envoyé à la logistique",
-  submittedBody: "Envoyée au tableau de la logistique pour vérification.",
   emptyDirectory: "Aucun partenaire au dossier",
   emptyDirectorySupplier: "Demandez à la logistique d’ajouter des partenaires dans l’onglet Répertoire.",
   emptyDirectoryManager: "Ajoutez les entreprises avec qui vous travaillez, avec le numéro que vous connaissez déjà.",
@@ -1106,7 +1086,6 @@ const fr: Messages = {
   transit: "Transit",
   account: "Compte",
   contactAdded: "Partenaire ajouté",
-  caseLabel: "Dossier",
   checkingHash: "Vérification…",
   hashVerified: "Inchangée depuis l'envoi",
   hashMismatch: "Modifiée après l'envoi",
@@ -1129,7 +1108,7 @@ const fr: Messages = {
   reportDelay: "Signaler un retard",
   delivered: "Livré",
   deliveredBody: "Remettez les documents à la réception. Rien d’autre n’est requis pour ce chargement.",
-  trailerPlate: "Remorque · plaque",
+  trailerPlate: "Remorque et plaque",
   sharingPosition: "Partagée",
   yourLoads: "Vos chargements",
   showAllLoads: "Tout afficher",
@@ -1166,7 +1145,6 @@ const fr: Messages = {
   eventHandoff: "Transfert",
   eventUpdated: "Modifié",
   fleet: "Flotte",
-  fleetHint: "Chaque chauffeur, son temps de conduite et la position de ses chargements. Mise à jour automatique.",
   dutyStatus: "Statut de service",
   dutyOff: "Hors service",
   dutySleeper: "Couchette",
@@ -1181,6 +1159,7 @@ const fr: Messages = {
   overLimit: "Dépassement de",
   hosRule: "Règle : une pause de 30 minutes après 8 heures de conduite.",
   dutyLog: "Registre de service",
+  dutyLogToday: "Registre de service du jour",
   dutyLogHint: "Chaque entrée est horodatée automatiquement et ne peut être ni modifiée ni antidatée. Pour corriger une erreur, ajoutez une note; l'entrée d'origine reste.",
   chainIntact: "Registre vérifié, aucune entrée modifiée",
   chainBroken: "Registre modifié à l'entrée",

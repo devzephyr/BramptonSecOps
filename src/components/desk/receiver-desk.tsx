@@ -62,7 +62,6 @@ export function ReceiverDesk() {
       <Card>
         <CardHeader>
           <CardTitle>{t.liveLocation}</CardTitle>
-          <CardDescription>{t.liveLocationHint}</CardDescription>
         </CardHeader>
         <CardPanel className="flex flex-col gap-3">
           <TripMap
@@ -80,10 +79,7 @@ export function ReceiverDesk() {
           {live.map((load) => (
             <div key={load.id} className="flex flex-col gap-2 rounded-lg border p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                </span>
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden />
                 <span className="text-sm font-medium">{load.loadRef}</span>
                 <PositionLine lat={load.lat} lng={load.lng} at={load.positionAt} />
               </div>

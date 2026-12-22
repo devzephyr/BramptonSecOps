@@ -112,7 +112,7 @@ export async function POST(request: Request) {
         role: "driver" as const,
         kind: "load_assigned",
         title: `New load ${load.loadRef}${driverId === coDriverUserId ? " (co-driver)" : ""}`,
-        body: `${load.commodity} · ${load.origin} → ${load.destination}${load.scheduledDock ? ` · ${load.scheduledDock}` : ""}. Assigned by ${user.name}.`,
+        body: `${load.commodity}, ${load.origin} → ${load.destination}${load.scheduledDock ? `, ${load.scheduledDock}` : ""}. Assigned by ${user.name}.`,
         href: "/driver",
         emailStatus: "in-app",
       })),

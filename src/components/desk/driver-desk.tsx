@@ -146,7 +146,7 @@ export function DriverDesk() {
                 {(value) => {
                   if (value === SHOW_ALL) return `${t.showAllLoads} (${mine.length})`;
                   const load = mine.find((item) => item.id === value);
-                  return load ? `${load.loadRef} · ${load.origin} → ${load.destination}` : t.pickLoad;
+                  return load ? `${load.loadRef}: ${load.origin} → ${load.destination}` : t.pickLoad;
                 }}
               </SelectValue>
             </SelectTrigger>
@@ -156,7 +156,7 @@ export function DriverDesk() {
               </SelectItem>
               {mine.map((load) => (
                 <SelectItem key={load.id} value={load.id}>
-                  {load.loadRef} · {load.origin} → {load.destination}
+                  {load.loadRef}: {load.origin} → {load.destination}
                 </SelectItem>
               ))}
             </SelectPopup>
@@ -194,7 +194,7 @@ export function DriverDesk() {
                   <Detail label={t.eta} value={load.eta} />
                   <Detail label={t.goods} value={load.commodity} />
                   <Detail label={t.seal} value={load.seal} mono />
-                  <Detail label={t.trailerPlate} value={[load.trailer, load.plate].filter(Boolean).join(" · ")} mono />
+                  <Detail label={t.trailerPlate} value={[load.trailer, load.plate].filter(Boolean).join(", ")} mono />
                   <Detail label={t.setpoint} value={load.setpoint} mono />
                 </dl>
 

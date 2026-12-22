@@ -6,7 +6,7 @@ import { PositionLine } from "@/components/desk/position-line";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogDescription, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "@/components/ui/dialog";
 import { QueueClearCompact } from "@/components/plotter/illustrations";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -53,7 +53,7 @@ function DriverLogDialog({ driver, onClose }: { driver: FleetDriver | null; onCl
       <DialogPopup className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {t.dutyLog} · {driver?.name}
+            {t.dutyLog}: {driver?.name}
           </DialogTitle>
           <DialogDescription>{t.hosRule}</DialogDescription>
         </DialogHeader>
@@ -154,7 +154,7 @@ function DriverCard({
                     </Button>
                   </div>
                   <span className="truncate text-xs text-muted-foreground">
-                    {load.commodity} · {load.origin} → {load.destination}
+                    {load.commodity}, {load.origin} → {load.destination}
                   </span>
                   {load.lat != null && load.lng != null ? (
                     <span className="flex flex-wrap items-center gap-2">
@@ -225,7 +225,7 @@ export function FleetDesk() {
           .filter((load) => load.driverUserId === driver.id && ACTIVE(load) && load.lat != null && load.lng != null)
           .map((load) => ({
             id: load.id,
-            label: `${load.loadRef} · ${driver.name.split(" ")[0]}`,
+            label: `${load.loadRef} ${driver.name.split(" ")[0]}`,
             lat: load.lat!,
             lng: load.lng!,
             live: isLive(load.positionAt),
@@ -254,7 +254,6 @@ export function FleetDesk() {
       <Card>
         <CardHeader>
           <CardTitle>{t.fleet}</CardTitle>
-          <CardDescription>{t.fleetHint}</CardDescription>
         </CardHeader>
         <CardPanel>
           <TripMap className="h-96" trucks={trucks} follow={follow} />

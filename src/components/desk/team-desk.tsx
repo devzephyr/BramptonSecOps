@@ -252,7 +252,6 @@ export function TeamDesk() {
       <Card>
         <CardHeader>
           <CardTitle>{t.team}</CardTitle>
-          <CardDescription>{t.teamHint}</CardDescription>
         </CardHeader>
         <CardPanel className="flex flex-col gap-3">
           {error && (
@@ -298,7 +297,7 @@ export function TeamDesk() {
                         }
                       >
                         {member.messaging === "not_used" ? t.notUsed : member.hasKeys ? t.keysReady : t.noKeys}
-                        {member.devices > 1 ? ` · ${member.devices}` : ""}
+                        {member.devices > 1 ? ` (${member.devices})` : ""}
                       </Badge>
                     </TableCell>
                     <TableCell>

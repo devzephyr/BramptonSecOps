@@ -405,12 +405,10 @@ export function PublicReceipt({
             <h2 className="font-heading font-semibold text-sm">Approvers</h2>
             <ul className="grid gap-2 text-sm">
               {claims.approvers.map((approver) => (
-                <li key={`${approver.name}-${approver.approvedAt}`}>
+                <li key={`${approver.name}-${approver.approvedAt}`} className="flex flex-wrap gap-x-3">
                   <span className="font-medium">{approver.name}</span>
-                  <span className="text-muted-foreground">
-                    {" "}
-                    ({roleName(approver.role)}) · {formatToronto(approver.approvedAt)}
-                  </span>
+                  <span className="text-muted-foreground">{roleName(approver.role)}</span>
+                  <span className="text-muted-foreground">{formatToronto(approver.approvedAt)}</span>
                 </li>
               ))}
             </ul>

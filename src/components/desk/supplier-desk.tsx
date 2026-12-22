@@ -229,9 +229,7 @@ export function SupplierDesk() {
           {sentTo && (
             <Alert variant="success">
               <AlertTitle>{t.submitted}</AlertTitle>
-              <AlertDescription>
-                {sentTo} · {t.submittedBody}
-              </AlertDescription>
+              <AlertDescription>{sentTo}</AlertDescription>
             </Alert>
           )}
           <Select
@@ -305,9 +303,10 @@ export function SupplierDesk() {
             </Autocomplete>
             <span className="font-mono text-xs text-muted-foreground">
               {selected ? (
-                <>
-                  {selected.domain} · <CallLink numberOnFile={selected.numberOnFile} />
-                </>
+                <span className="flex flex-wrap gap-x-3">
+                  <span>{selected.domain}</span>
+                  <CallLink numberOnFile={selected.numberOnFile} />
+                </span>
               ) : (
                 t.pickCounterparty
               )}
@@ -325,7 +324,7 @@ export function SupplierDesk() {
                     {(value) => {
                       const load = desk.loads.find((item) => item.id === value);
                       return load
-                        ? `${load.loadRef} · ${load.origin} → ${load.destination}`
+                        ? `${load.loadRef}: ${load.origin} → ${load.destination}`
                         : t.pickLoad;
                     }}
                   </SelectValue>
@@ -333,13 +332,13 @@ export function SupplierDesk() {
                 <SelectPopup>
                   {loadChoices.map((load) => (
                     <SelectItem key={load.id} value={load.id}>
-                      {load.loadRef} · {load.origin} → {load.destination}
+                      {load.loadRef}: {load.origin} → {load.destination}
                     </SelectItem>
                   ))}
                 </SelectPopup>
               </Select>
               <span className="text-xs text-muted-foreground">
-                {selectedLoad ? `${selectedLoad.loadRef} · ${selectedLoad.dock || t.notUsed}` : t.pickLoad}
+                {selectedLoad ? `${t.dock}: ${selectedLoad.dock || t.notUsed}` : t.pickLoad}
               </span>
             </div>
           )}
@@ -382,7 +381,7 @@ export function SupplierDesk() {
           />
           <div className="flex flex-wrap items-center gap-2" aria-live="polite">
             <Badge variant={noteHash ? "success" : "outline"}>
-              {noteHash ? `${t.sealed} · sha256 ${noteHash.slice(0, 12)}…${noteHash.slice(-8)}` : t.sealPending}
+              {noteHash ? `${t.sealed}, sha256 ${noteHash.slice(0, 12)}…${noteHash.slice(-8)}` : t.sealPending}
             </Badge>
             <span className="text-xs text-muted-foreground">{t.sealHint}</span>
           </div>

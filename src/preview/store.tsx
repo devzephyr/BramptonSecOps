@@ -21,7 +21,8 @@ import { REQUEST_FIELDS, type DeskCase, type Load, type Note, type Role } from "
 
 const CASE_STAFF: Role[] = ["supplier", "logistics", "admin"];
 
-type LogisticsTab = "board" | "fleet" | "request" | "load" | "directory" | "records" | "receipt" | "team";
+const URL_TABS = ["board", "fleet", "request", "load", "directory", "records", "receipt", "team"] as const;
+type LogisticsTab = (typeof URL_TABS)[number];
 type Draft = {
   requestType: string;
   contactId: string;
@@ -74,6 +75,21 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [logisticsTab, setLogisticsTab] = useState<LogisticsTab>("board");
+
+  // Keep the logistics tab in ?tab= so a view can be shared and survives a refresh.
+  // The receipt tab needs a token held in memory, so it is not restored from the URL.
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("tab");
+    if (fromUrl && fromUrl !== "receipt" && (URL_TABS as readonly string[]).includes(fromUrl)) {
+      setLogisticsTab(fromUrl as LogisticsTab);
+    }
+  }, []);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (logisticsTab === "board" || logisticsTab === "receipt") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", logisticsTab);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [logisticsTab]);
   const [ready, setReady] = useState(false);
   const [draft, setDraftState] = useState<Draft>({
     requestType: "bank_change",

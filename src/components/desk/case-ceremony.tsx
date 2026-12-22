@@ -175,11 +175,9 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
         <Button variant="outline" size="sm" onClick={back}>
           {t.backToBoard}
         </Button>
-        <span className="text-sm font-semibold">
-          {t.caseLabel} · {item.counterparty}
-          {item.loadRef ? ` · ${item.loadRef}` : ""}
-        </span>
-        <Badge variant="secondary">{requestTitle(item.requestType, lang)}</Badge>
+        <h1 className="text-sm font-semibold">{requestTitle(item.requestType, lang)}</h1>
+        <span className="text-sm">{item.counterparty}</span>
+        {item.loadRef && <span className="font-mono text-sm">{item.loadRef}</span>}
         <Badge variant={approved ? "success" : "warning"}>{caseStatusTitle(item.status, t)}</Badge>
         <Badge variant={hashOk === null ? "outline" : hashOk ? "success" : "error"}>
           {hashOk === null ? t.checkingHash : hashOk ? t.hashVerified : t.hashMismatch}
@@ -218,7 +216,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
         <div className="flex items-baseline justify-between gap-3">
           <ProgressLabel>
             {t.approvalProgress.replace("{done}", String(done)).replace("{needed}", String(needed))}
-            {item.dualControl ? ` · ${t.twoManagers}` : ""}
+            {item.dualControl ? ` (${t.twoManagers})` : ""}
           </ProgressLabel>
           <ProgressValue />
         </div>
@@ -244,7 +242,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
         <Alert>
           <AlertTitle>{t.jevTitle}</AlertTitle>
           <AlertDescription>
-            {item.jev.map((label) => jevTitle(label, t)).join(" · ")}. {t.jevNote}
+            {item.jev.map((label) => jevTitle(label, t)).join(", ")}. {t.jevNote}
           </AlertDescription>
         </Alert>
       )}
@@ -263,20 +261,15 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
         <CardHeader>
           <CardTitle>{t.canonicalPayload}</CardTitle>
           <CardDescription>
-            {item.counterparty} · {t.referenceCode} <span className="font-mono">{reference}</span>
+            {t.referenceCode} <span className="font-mono">{reference}</span>
           </CardDescription>
         </CardHeader>
         <CardPanel>
           <div className="grid gap-3 md:grid-cols-2">
             <div className="rounded-lg bg-muted p-3">
-              <p className="mb-2 text-sm font-medium">
+              <p className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-medium">
                 {t.onFile}
-                {item.numberOnFile && (
-                  <>
-                    {" · "}
-                    <CallLink numberOnFile={item.numberOnFile} />
-                  </>
-                )}
+                {item.numberOnFile && <CallLink numberOnFile={item.numberOnFile} />}
               </p>
               <div className="flex flex-col gap-2 text-sm">
                 {Object.entries(item.onFile).map(([key, value]) => (
@@ -288,9 +281,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
               </div>
             </div>
             <div className="rounded-lg border border-warning/40 bg-warning/10 p-3">
-              <p className="mb-2 text-sm font-medium">
-                {t.asked} · {item.counterparty}
-              </p>
+              <p className="mb-2 text-sm font-medium">{t.asked}</p>
               <div className="flex flex-col gap-2 text-sm">
                 {Object.entries(item.requested).map(([key, value]) => {
                   const changed = item.onFile[key] && item.onFile[key] !== value;
@@ -356,8 +347,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
           <DialogHeader>
             <DialogTitle>{t.confirmBytes}</DialogTitle>
             <DialogDescription>
-              {requestTitle(item.requestType, lang)} · {item.counterparty}
-              {item.dualControl ? ` · ${t.dual}` : ""}
+              {requestTitle(item.requestType, lang)}, {item.counterparty}. {item.dualControl ? t.dual : ""}
             </DialogDescription>
           </DialogHeader>
           <DialogPanel className="flex flex-col gap-3">

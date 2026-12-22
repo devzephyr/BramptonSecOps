@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { LoadStatus } from "@/components/desk/load-status";
 import { PositionLine } from "@/components/desk/position-line";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cleanCommodity } from "@/lib/normalize";
 import { TripMap } from "@/components/desk/trip-map";
@@ -75,7 +75,6 @@ export function WarehouseDesk() {
       <Card>
         <CardHeader>
           <CardTitle>{t.liveLocation}</CardTitle>
-          <CardDescription>{t.liveLocationHint}</CardDescription>
         </CardHeader>
         <CardPanel className="flex flex-col gap-3">
           <TripMap
@@ -93,10 +92,7 @@ export function WarehouseDesk() {
           {live.map((load) => (
             <div key={load.id} className="flex flex-col gap-2 rounded-lg border p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                </span>
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden />
                 <span className="text-sm font-medium">{load.loadRef}</span>
                 <Badge variant="secondary">
                   {loadDirection(load, orgName) === "pickup" ? t.pickup : t.dropoff}
@@ -126,7 +122,6 @@ export function WarehouseDesk() {
       <Card>
         <CardHeader>
           <CardTitle>{t.yardTraffic}</CardTitle>
-          <CardDescription>{t.yardTrafficHint}</CardDescription>
         </CardHeader>
         <CardPanel>
           <div className="overflow-x-auto">
@@ -161,7 +156,7 @@ export function WarehouseDesk() {
                         <div className="flex flex-col gap-0.5">
                           <span>{load.carrier}</span>
                           <span className="text-xs text-muted-foreground">
-                            {load.plate} · {load.trailer}
+                            {[load.plate, load.trailer].filter(Boolean).join(", ")}
                           </span>
                         </div>
                       </TableCell>
@@ -182,7 +177,6 @@ export function WarehouseDesk() {
       <Card>
         <CardHeader>
           <CardTitle>{t.inventory}</CardTitle>
-          <CardDescription>{t.inventoryHint}</CardDescription>
         </CardHeader>
         <CardPanel>
           {lots.length === 0 ? (

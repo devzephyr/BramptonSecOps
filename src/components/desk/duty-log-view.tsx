@@ -89,7 +89,7 @@ export function DutyLogView({ log, onChanged }: { log: DutyLog; onChanged: () =>
               <span className="text-xs text-muted-foreground">
                 {[source(entry.source), entry.kind === "note" || entry.source === "manager" ? entry.actor : ""]
                   .filter(Boolean)
-                  .join(" · ")}
+                  .join(", ")}
               </span>
               <button
                 type="button"

@@ -33,7 +33,7 @@ function RoleDeskInner({ user, onSignOut }: { user: SessionUser; onSignOut: () =
   const role = desk.user.role as Role;
 
   useEffect(() => {
-    document.title = `${roleTitle(role, t)} · ${t.brand}`;
+    document.title = `${t.brand}: ${roleTitle(role, t)}`;
   }, [role, t]);
 
   return (

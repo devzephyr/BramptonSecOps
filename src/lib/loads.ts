@@ -133,13 +133,13 @@ export async function applyApprovedCaseToLoad(
 
   await tx.load.update({ where: { id: load.id }, data });
 
-  const changeText = summary.join(" · ") || input.requestType;
+  const changeText = summary.join(", ") || input.requestType;
   await tx.trackingEvent.create({
     data: {
       orgId: input.orgId,
       loadId: load.id,
       eventType: "approved_change",
-      rawNote: `${changeText} · ${input.counterparty}`,
+      rawNote: `${changeText} (${input.counterparty})`,
       actorId: input.actorId,
     },
   });

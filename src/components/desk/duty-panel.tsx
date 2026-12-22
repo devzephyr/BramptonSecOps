@@ -160,7 +160,7 @@ export function DutyPanel({ driverId, activeLoadId }: { driverId: string; active
         </div>
         <div className="border-t pt-3">
           <Button size="sm" variant="ghost" onClick={() => setShowLog((open) => !open)} aria-expanded={showLog}>
-            {t.dutyLog} · {t.today}
+            {t.dutyLogToday}
           </Button>
           {showLog && (
             <div className="mt-2">

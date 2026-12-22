@@ -114,7 +114,7 @@ export async function POST(request: Request, { params }: Params) {
     } else if (sealIntact) parts.push(`Seal ${sealNumber} checked`);
     if (note) parts.push(note);
     await tx.trackingEvent.create({
-      data: { orgId: user.orgId, loadId: id, eventType: "custody", rawNote: parts.join(" · "), actorId: user.id },
+      data: { orgId: user.orgId, loadId: id, eventType: "custody", rawNote: parts.join(", "), actorId: user.id },
     });
 
     const notes: Prisma.NotificationCreateManyInput[] = [];
@@ -126,7 +126,7 @@ export async function POST(request: Request, { params }: Params) {
         role: "driver",
         kind: "load_assigned",
         title: `Load ${updated.loadRef} handed to you`,
-        body: `${updated.commodity} · ${route} · pick up from ${fromLabel}. Assigned by ${user.name}.`,
+        body: `${updated.commodity}, ${route}. Pick up from ${fromLabel}. Assigned by ${user.name}.`,
         href: "/driver",
         emailStatus: "in-app",
       });
@@ -167,7 +167,7 @@ export async function POST(request: Request, { params }: Params) {
           role: person.role,
           kind: "seal_exception",
           title: `Seal exception on load ${updated.loadRef}`,
-          body: `${parts.slice(0, 2).join(" · ")}. Recorded by ${user.name}.`,
+          body: `${parts.slice(0, 2).join(", ")}. Recorded by ${user.name}.`,
           href: "/logistics",
           emailTo: person.email,
           emailStatus: "in-app",

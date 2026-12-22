@@ -43,7 +43,7 @@ export function CustodyChain({ hops }: { hops: CustodyHop[] }) {
           <span className="text-xs text-muted-foreground">
             {[hop.note, hop.sealNumber ? `${t.seal} ${hop.sealNumber}` : "", hop.actor, timeAgo(hop.createdAt, t)]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
           </span>
         </li>
       ))}

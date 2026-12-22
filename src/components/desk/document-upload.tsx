@@ -107,7 +107,7 @@ export function DocumentUpload({
         amount,
         currency,
       });
-      toastManager.add({ type: "success", title: t.toastDocSaved, description: `${file.name} · sha256 ${done.contentHash.slice(0, 12)}…` });
+      toastManager.add({ type: "success", title: t.toastDocSaved, description: `${file.name}, sha256 ${done.contentHash.slice(0, 12)}…` });
       setDocNumber("");
       setOtherType("");
       setAmount("");
@@ -272,7 +272,7 @@ export function DocumentUpload({
             </Select>
             {totals.size > 0 && (
               <span className="text-sm text-muted-foreground">
-                {t.totals}: {[...totals].map(([code, cents]) => money(cents, code)).join(" · ")}
+                {t.totals}: {[...totals].map(([code, cents]) => money(cents, code)).join(", ")}
               </span>
             )}
             <Button size="sm" variant="outline" className="ml-auto" disabled={docs.length === 0} onClick={exportCsv}>
@@ -293,10 +293,9 @@ export function DocumentUpload({
                 )}
                 {ledger && <span className="text-muted-foreground">{linkedTo(doc)}</span>}
                 <span className="min-w-0 truncate">{doc.label}</span>
-                <span className="text-xs text-muted-foreground">
-                  {doc.createdAt.slice(0, 10)} · {(doc.byteSize / 1024).toFixed(1)} KB
-                  {doc.uploadedBy ? ` · ${doc.uploadedBy}` : ""}
-                </span>
+                <span className="text-xs text-muted-foreground">{doc.createdAt.slice(0, 10)}</span>
+                <span className="text-xs text-muted-foreground">{(doc.byteSize / 1024).toFixed(1)} KB</span>
+                {doc.uploadedBy && <span className="text-xs text-muted-foreground">{doc.uploadedBy}</span>}
                 <span className="font-mono text-xs text-muted-foreground" title={doc.contentHash}>
                   {shortHash(doc.contentHash)}
                 </span>

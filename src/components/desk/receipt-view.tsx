@@ -63,8 +63,10 @@ export function ReceiptView() {
         </p>
         <Separator />
         {item.approvals.map((approval) => (
-          <p key={approval.userId}>
-            {roleTitle(approval.role, t)} · {approval.name} · {stamp(approval.at)}
+          <p key={approval.userId} className="flex flex-wrap gap-x-3">
+            <span className="font-medium">{approval.name}</span>
+            <span className="text-muted-foreground">{roleTitle(approval.role, t)}</span>
+            <span className="text-muted-foreground">{stamp(approval.at)}</span>
           </p>
         ))}
         <p>
