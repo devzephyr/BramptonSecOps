@@ -1,6 +1,6 @@
 # French to review
 
-135 French strings that a fluent speaker still has to check. The checklist steps come first: people follow them before approving a request, so their meaning matters most.
+134 French strings that a fluent speaker still has to check. The checklist steps come first: people follow them before approving a request, so their meaning matters most.
 
 Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 
@@ -87,11 +87,10 @@ Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 | `publicReceipt.mismatch` | The signed details do not match this receipt. Do not rely on it. | Les renseignements signés ne correspondent pas à ce reçu. Ne vous y fiez pas. |
 | `publicReceipt.checkUnavailable` | The signature could not be checked right now. Reload the page to try again. | La signature n’a pas pu être vérifiée pour le moment. Rechargez la page pour réessayer. |
 | `publicReceipt.codeHint` | Read this code to your contact. It should match theirs. | Lisez ce code à votre contact. Il devrait correspondre au sien. |
-| `publicReceipt.summary` | Summary | Résumé |
-| `publicReceipt.phoneCheck` | Phone check | Vérification par téléphone |
-| `publicReceipt.done` | Done | Faite |
+| `publicReceipt.confirmedByPhone` | Confirmed by phone | Confirmé par téléphone |
+| `publicReceipt.approvedBy` | Approved by {org} | Approuvé par {org} |
+| `publicReceipt.noPasskey` | Not confirmed with fingerprint, face or PIN | Non confirmé par empreinte, visage ou NIP |
 | `publicReceipt.passkey` | Passkey | Clé d’accès |
-| `publicReceipt.approvers` | Approvers | Approbateurs |
 | `publicReceipt.issued` | Issued {date} | Émis le {date} |
 | `publicReceipt.receiptId` | Receipt ID | Identifiant du reçu |
 | `publicReceipt.unavailable` | Receipt unavailable | Reçu non disponible |

@@ -420,11 +420,10 @@ export type Messages = {
     mismatch: string;
     checkUnavailable: string;
     codeHint: string;
-    summary: string;
-    phoneCheck: string;
-    done: string;
+    confirmedByPhone: string;
+    approvedBy: string;
+    noPasskey: string;
     passkey: string;
-    approvers: string;
     issued: string;
     receiptId: string;
     unavailable: string;
@@ -950,11 +949,10 @@ const en: Messages = {
     mismatch: "The signed details do not match this receipt. Do not rely on it.",
     checkUnavailable: "The signature could not be checked right now. Reload the page to try again.",
     codeHint: "Read this code to your contact. It should match theirs.",
-    summary: "Summary",
-    phoneCheck: "Phone check",
-    done: "Done",
+    confirmedByPhone: "Confirmed by phone",
+    approvedBy: "Approved by {org}",
+    noPasskey: "Not confirmed with fingerprint, face or PIN",
     passkey: "Passkey",
-    approvers: "Approvers",
     issued: "Issued {date}",
     receiptId: "Receipt ID",
     unavailable: "Receipt unavailable",
@@ -1490,11 +1488,10 @@ const fr: Messages = {
     mismatch: "Les renseignements signés ne correspondent pas à ce reçu. Ne vous y fiez pas.", // fr-review
     checkUnavailable: "La signature n’a pas pu être vérifiée pour le moment. Rechargez la page pour réessayer.", // fr-review
     codeHint: "Lisez ce code à votre contact. Il devrait correspondre au sien.", // fr-review
-    summary: "Résumé", // fr-review
-    phoneCheck: "Vérification par téléphone", // fr-review
-    done: "Faite", // fr-review
+    confirmedByPhone: "Confirmé par téléphone", // fr-review
+    approvedBy: "Approuvé par {org}", // fr-review
+    noPasskey: "Non confirmé par empreinte, visage ou NIP", // fr-review
     passkey: "Clé d’accès", // fr-review
-    approvers: "Approbateurs", // fr-review
     issued: "Émis le {date}", // fr-review
     receiptId: "Identifiant du reçu", // fr-review
     unavailable: "Reçu non disponible", // fr-review

@@ -114,8 +114,7 @@ function label(text: string, lang: Lang) {
 }
 
 function formatToronto(iso: string, lang: Lang, seconds = false) {
-  // en-CA writes "a.m."; the receipt uses "AM".
-  return new Intl.DateTimeFormat(lang === "fr" ? "fr-CA" : "en-US", {
+  return new Intl.DateTimeFormat(lang === "fr" ? "fr-CA" : "en-CA", {
     timeZone: "America/Toronto",
     year: "numeric",
     month: "short",
@@ -123,7 +122,7 @@ function formatToronto(iso: string, lang: Lang, seconds = false) {
     hour: "numeric",
     minute: "2-digit",
     second: seconds ? "2-digit" : undefined,
-    timeZoneName: "short",
+    timeZoneName: seconds ? "short" : undefined,
   }).format(new Date(iso));
 }
 
@@ -150,43 +149,24 @@ function SummaryBlock({
   const requestedRedacted = redactFields(requested ?? claims.requested);
 
   return (
-    <dl className="grid gap-3 text-sm">
-      <div className="grid gap-0.5">
-        <dt className="text-muted-foreground">{t.orgLabel}</dt>
-        <dd className="font-medium">{claims.org}</dd>
-      </div>
-      {onFileRedacted ? (
-        <div className="grid gap-1">
-          <dt className="text-muted-foreground">{t.onFile}</dt>
-          <dd>
-            {Object.entries(onFileRedacted).map(([key, value]) => (
-              <div key={key}>
-                {label(fieldName(key, t), lang)} {value}
-              </div>
-            ))}
-          </dd>
-        </div>
-      ) : null}
-      {requestedRedacted ? (
-        <div className="grid gap-1">
-          <dt className="text-muted-foreground">{t.requestedChange}</dt>
-          <dd>
-            {Object.entries(requestedRedacted).map(([key, value]) => (
-              <div key={key}>
-                {label(fieldName(key, t), lang)} {value}
-              </div>
-            ))}
-          </dd>
-        </div>
-      ) : null}
+    <div className="grid gap-1 text-sm">
+      {Object.entries(requestedRedacted ?? {}).map(([key, value]) => {
+        const before = onFileRedacted?.[key];
+        // Two masked numbers can end in the same digits, so a masked match is still shown.
+        if (before === value && !value.startsWith("••••")) return null;
+        return (
+          <p key={key}>
+            {label(fieldName(key, t), lang)} {before && before !== value ? `${before} → ${value}` : value}
+          </p>
+        );
+      })}
       {claims.oobNote?.trim() ? (
-        <div className="grid gap-0.5">
-          <dt className="text-muted-foreground">{t.publicReceipt.phoneCheck}</dt>
-          <dd>{t.publicReceipt.done}</dd>
-        </div>
+        <p>
+          {label(t.publicReceipt.confirmedByPhone, lang)} {claims.oobNote.trim()}
+        </p>
       ) : null}
-      {claims.matchesUploaded ? <div>{t.matches}</div> : null}
-    </dl>
+      {claims.matchesUploaded ? <p>{t.matches}</p> : null}
+    </div>
   );
 }
 
@@ -359,9 +339,6 @@ export function PublicReceipt({
         </CardHeader>
         <CardContent className="grid gap-6">
           <section className="grid gap-2">
-            <h2 className="font-heading font-semibold text-sm">
-              {text.summary}
-            </h2>
             <SummaryBlock
               claims={claims}
               onFile={displayedOnFile}
@@ -370,12 +347,12 @@ export function PublicReceipt({
           </section>
 
           <section className="grid gap-2">
-            <h2 className="font-heading font-semibold text-sm">{text.approvers}</h2>
+            <h2 className="font-heading font-semibold text-sm">{verified ? text.approvedBy.replace("{org}", claims.org) : claims.org}</h2>
             <ul className="grid gap-2 text-sm">
               {claims.approvers.map((approver) => (
                 <li key={`${approver.name}-${approver.approvedAt}`} className="flex flex-wrap gap-x-3">
                   <span className="font-medium">{approver.name}</span>
-                  <span className="text-muted-foreground">{roleName(approver.role, t)}{claims.uv ? `, ${text.passkey}` : ""}</span>
+                  <span className="text-muted-foreground">{roleName(approver.role, t)}, {claims.uv ? text.passkey : text.noPasskey}</span>
                   <span className="text-muted-foreground">{formatToronto(approver.approvedAt, lang)}</span>
                 </li>
               ))}
@@ -383,8 +360,7 @@ export function PublicReceipt({
           </section>
 
           <section className="border-t pt-4 text-muted-foreground text-xs">
-            <p>{text.issued.replace("{date}", formatToronto(data.createdAt, lang))}</p>
-            <details className="mt-2">
+            <details>
               <summary className="cursor-pointer">{t.technicalDetails}</summary>
               {claims.approvers.map((approver) => (
                 <p key={`${approver.name}-${approver.approvedAt}`} className="mt-1">
