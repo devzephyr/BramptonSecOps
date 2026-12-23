@@ -169,7 +169,7 @@ export async function applyApprovedCaseToLoad(
       userId: person.id,
       role: person.role,
       kind: "load_change_applied",
-      title: `Load ${load.loadRef} — route updated`,
+      title: `Load ${load.loadRef}: route updated`,
       body: `${input.actorName} approved a change: ${changeText}.`,
       href: hrefForRole(person.role),
       emailTo: person.email,

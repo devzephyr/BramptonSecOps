@@ -138,10 +138,10 @@
   <!-- Labels -->
   <g fill="currentColor" stroke="none" font-size="11" font-weight="400" opacity="0.72">
     <text x="288" y="120" text-anchor="middle">Token</text>
-    <text x="136" y="262" text-anchor="middle" style="font-variation-settings:'GEOM' 0">R-01</text>
-    <text x="208" y="262" text-anchor="middle" style="font-variation-settings:'GEOM' 0">R-02</text>
-    <text x="352" y="262" text-anchor="middle" style="font-variation-settings:'GEOM' 0">R-04</text>
-    <text x="424" y="262" text-anchor="middle" style="font-variation-settings:'GEOM' 0">R-05</text>
+    <text x="136" y="262" text-anchor="middle" style="font-variation-settings:'GEOM' 0">R-1</text>
+    <text x="208" y="262" text-anchor="middle" style="font-variation-settings:'GEOM' 0">R-2</text>
+    <text x="352" y="262" text-anchor="middle" style="font-variation-settings:'GEOM' 0">R-4</text>
+    <text x="424" y="262" text-anchor="middle" style="font-variation-settings:'GEOM' 0">R-5</text>
     <text x="108" y="218">Issued receipts</text>
     <text x="280" y="372" text-anchor="middle">0 matches</text>
   </g>

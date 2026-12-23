@@ -152,7 +152,7 @@ export async function POST(request: Request, { params }: Params) {
           userId: person.id,
           role: person.role,
           kind: "load_fifteen_min",
-          title: `Load ${load.loadRef} — 15 minutes out`,
+          title: `Load ${load.loadRef}: 15 minutes out`,
           body: `${user.name} is about 15 minutes from ${load.destination}${load.scheduledDock ? `, ${load.scheduledDock}` : ""}.`,
           href:
             person.role === "receiver"
@@ -186,7 +186,7 @@ export async function POST(request: Request, { params }: Params) {
           userId: person.id,
           role: person.role,
           kind: "load_arrived_early",
-          title: `Load ${load.loadRef} — arrived early`,
+          title: `Load ${load.loadRef}: arrived early`,
           body: `${user.name} arrived at ${load.destination} ${earlyBy}${load.scheduledDock ? `, ${load.scheduledDock}` : ""}.`,
           href: person.role === "receiver" ? "/receiver" : "/logistics",
           emailTo: person.email,

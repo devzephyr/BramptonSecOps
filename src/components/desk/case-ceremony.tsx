@@ -21,7 +21,6 @@ import { Dialog, DialogDescription, DialogHeader, DialogPanel, DialogPopup, Dial
 import { QueueClearCompact } from "@/components/plotter/illustrations";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
-import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
 import { caseStatusTitle, fieldTitle, flagTitle, jevTitle, roleTitle, useI18n } from "@/lib/i18n";
@@ -182,7 +181,6 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
         <Badge variant={hashOk === null ? "outline" : hashOk ? "success" : "error"}>
           {hashOk === null ? t.checkingHash : hashOk ? t.hashVerified : t.hashMismatch}
         </Badge>
-        {item.dualControl && <Badge variant="info">{t.dualControl}</Badge>}
         {item.token && (
           <Button size="sm" variant="secondary" onClick={() => desk.openReceipt(item.token!)}>
             {t.openPartnerPage}
@@ -212,18 +210,9 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <Progress value={done} max={needed}>
-        <div className="flex items-baseline justify-between gap-3">
-          <ProgressLabel>
-            {t.approvalProgress.replace("{done}", String(done)).replace("{needed}", String(needed))}
-            {item.dualControl ? ` (${t.twoManagers})` : ""}
-          </ProgressLabel>
-          <ProgressValue />
-        </div>
-        <ProgressTrack>
-          <ProgressIndicator />
-        </ProgressTrack>
-      </Progress>
+      <p className="text-sm font-medium">
+        {t.approvalProgress.replace("{done}", String(done)).replace("{needed}", String(needed))}
+      </p>
       {warnings.length > 0 && (
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">{t.flags}</span>

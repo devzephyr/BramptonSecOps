@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ReceiptUnverifiedDiagram } from "@/components/plotter/illustrations";
 
 export const metadata: Metadata = {
-  title: "Receipt not found — SupplyChek",
+  title: "SupplyChek: receipt not found",
   robots: { index: false, follow: false },
 };
 

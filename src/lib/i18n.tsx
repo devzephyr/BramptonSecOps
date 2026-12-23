@@ -258,7 +258,6 @@ export type Messages = {
   hashMismatchBody: string;
   canonicalPayload: string;
   approvalProgress: string;
-  twoManagers: string;
   ceremonyHint: string;
   jevTitle: string;
   waitingPasskey: string;
@@ -664,7 +663,6 @@ const en: Messages = {
   hashMismatchBody: "This request was changed after it was sent. Don't approve it. Ask the sender to submit it again.",
   canonicalPayload: "What's changing",
   approvalProgress: "{done} of {needed} approved",
-  twoManagers: "two different logistics approvers required",
   ceremonyHint: "Your passkey approves exactly what is shown here. If anything changes afterwards, this approval no longer counts.",
   jevTitle: "Suggested categories",
   waitingPasskey: "Waiting for passkey…",
@@ -1092,7 +1090,6 @@ const fr: Messages = {
   hashMismatchBody: "Cette demande a été modifiée après l'envoi. Ne l'approuvez pas. Demandez à l'expéditeur de la soumettre de nouveau.",
   canonicalPayload: "Ce qui change",
   approvalProgress: "{done} sur {needed} approuvé(s)",
-  twoManagers: "deux approbateurs logistique différents requis",
   ceremonyHint: "Votre clé d'accès approuve exactement ce qui est affiché ici. Si quoi que ce soit change ensuite, cette approbation ne compte plus.",
   jevTitle: "Catégories suggérées",
   waitingPasskey: "En attente de la clé d’accès…",

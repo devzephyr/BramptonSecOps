@@ -1,14 +1,15 @@
 // Checks the UI rules that a pattern can catch. Run: node scripts/ui-lint.mjs
-// Scope: app code under src/ and index.html. src/components/ui holds the shared
-// primitives (button and badge themes, overlays) and is left to its own rules.
+// Scope: app code under src/, index.html, and the playbook steps the app shows.
+// src/components/ui holds the shared primitives (button and badge themes,
+// overlays) and is left to its own rules.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ROOTS = ["src", "index.html"];
+const ROOTS = ["src", "index.html", path.join("content", "verify_playbooks.json")];
 const SKIP_DIRS = new Set(["node_modules", ".next", "dist", path.join("src", "components", "ui")]);
-const EXTENSIONS = new Set([".ts", ".tsx", ".css", ".html"]);
+const EXTENSIONS = new Set([".ts", ".tsx", ".css", ".html", ".svg"]);
 
 const RULES = [
   { label: "all caps", re: /\buppercase\b|text-transform:\s*uppercase|font-variant(-caps)?:\s*(all-)?small-caps/ },
@@ -22,12 +23,27 @@ const RULES = [
   { label: "zero-padded numbering", re: />\s*0[1-9]\s*</ },
   // Words joined by a separator. A run of bullets is a masked number, not a separator.
   { label: "words joined by a separator", re: /(?<!•)[·](?!•)|(?<!•)•(?!•)|&middot;|\\u00b7|join\(\s*["'`]\s*[|·•]\s*["'`]\s*\)|\{\s*["'`]\s*\|\s*["'`]\s*\}/ },
+  // A quoted dash on its own ("—") marks an empty value, not copy.
+  { label: "em dash in copy", re: /(?<!["'`])(?:—|&mdash;|\\u2014)|(?:—|&mdash;|\\u2014)(?!["'`])/ },
 ];
 
-// Tracking classes that space out machine text (codes) are fine.
 const ALLOW = [
+  // Tracking classes that space out machine text (codes) are fine.
   { label: "eyebrow label", re: /font-mono[^"]*tracking-|tracking-[^"]*font-mono/ },
+  // Comment lines are not copy.
+  { label: "em dash in copy", re: /^\s*(?:\/\/|\/?\*|\{\/\*|<!--)/ },
 ];
+
+function paddedSvgNumbers(text) {
+  // <text> labels often sit on their own line, so match the whole element.
+  const hits = [];
+  for (const m of text.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)) {
+    if (/(?<![\d.])0\d/.test(m[1].replace(/<[^>]*>/g, ""))) {
+      hits.push(text.slice(0, m.index).split("\n").length);
+    }
+  }
+  return hits;
+}
 
 async function* files(target) {
   const full = path.join(repoRoot, target);
@@ -87,6 +103,7 @@ for (const root of ROOTS) {
         hits.push(`${rel}:${index + 1}: ${rule.label}: ${line.trim().slice(0, 120)}`);
       }
     });
+    for (const line of paddedSvgNumbers(text)) hits.push(`${rel}:${line}: zero-padded number in SVG text`);
     if (file.endsWith(".tsx")) {
       for (const line of nestedDialogs(text)) hits.push(`${rel}:${line}: nested modal`);
     }

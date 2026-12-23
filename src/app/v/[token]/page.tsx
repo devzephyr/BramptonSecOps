@@ -6,7 +6,7 @@ import { loadPublicReceipt } from "@/lib/receipt";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "SupplyChek — Verification Receipt",
+  title: "SupplyChek verification receipt",
   robots: { index: false, follow: false },
 };
 

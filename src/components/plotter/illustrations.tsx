@@ -59,8 +59,8 @@ const STATIC_RELEASE_FRAME: ReleaseFrame = {
 };
 
 // Cycle (7.2s):
-// 0.0-1.4s: Approver 01 advances 244->340 (2u) while Approver 02 advances 244->340
-// 1.4-3.0s: Approver 01 holds at 340 and hatched Wait fills 340->436 while Approver 02 finishes 340->436 (4u)
+// 0.0-1.4s: Approver 1 advances 244->340 while Approver 2 advances 244->340
+// 1.4-3.0s: Approver 1 holds at 340 and the hatched wait fills 340->436 while Approver 2 finishes 340->436
 // 3.0-3.6s: Both passkeys meet Release (x=436); release line extends 436->486 to Dock
 // 3.6-6.6s: 3.0s readable hold on the complete static composition
 // 6.6-7.2s: Clean reset to next cycle
@@ -291,58 +291,10 @@ export function TwoPersonReleaseDiagram({
         <circle cx="496" cy="220" r="10" />
       </g>
 
-      {/* Secondary leaders & arrowhead */}
-      <g data-plotter-role="leader">
-        <path d="M175 188H185M180 183V193" />
-        <path d="M180 188L202.63 210.63" />
-        <path d="M388 184V195" />
-        {frame.releaseLine > 42 && <path d="M480 216L486 220L480 224" />}
-      </g>
-
-      {/* Dimensions */}
-      <g>
-        <path data-plotter-role="guide" d="M244 86L244 56 M436 86L436 56" />
-        <path
-          data-plotter-role="dimension"
-          strokeLinecap="butt"
-          strokeLinejoin="miter"
-          d="M244 64L326 64 M354 64L436 64 M240 68L248 60 M432 68L440 60"
-        />
-        <text
-          x="340"
-          y="67"
-          fill="currentColor"
-          stroke="none"
-          fontSize={10}
-          fontWeight={400}
-          opacity={0.5}
-          textAnchor="middle"
-        >
-          4u
-        </text>
-        <path
-          data-plotter-role="guide"
-          d="M244 312L244 368 M340 312L340 368"
-        />
-        <path
-          data-plotter-role="dimension"
-          strokeLinecap="butt"
-          strokeLinejoin="miter"
-          d="M244 360L278 360 M306 360L340 360 M240 364L248 356 M336 364L344 356"
-        />
-        <text
-          x="292"
-          y="363"
-          fill="currentColor"
-          stroke="none"
-          fontSize={10}
-          fontWeight={400}
-          opacity={0.5}
-          textAnchor="middle"
-        >
-          2u
-        </text>
-      </g>
+      {/* Release arrowhead */}
+      {frame.releaseLine > 42 && (
+        <path data-plotter-role="leader" d="M480 216L486 220L480 224" />
+      )}
 
       {/* Labels */}
       <g
@@ -359,33 +311,16 @@ export function TwoPersonReleaseDiagram({
           Callback
         </text>
         <text x="292" y="160" textAnchor="middle">
-          Approver 01
+          Approver 1
         </text>
         <text x="340" y="288" textAnchor="middle">
-          Approver 02
+          Approver 2
         </text>
         <text x="436" y="108" textAnchor="middle">
           Release
         </text>
         <text x="496" y="248" textAnchor="middle">
           Dock
-        </text>
-      </g>
-      <g
-        fill="currentColor"
-        stroke="none"
-        fontSize={10}
-        fontWeight={400}
-        opacity={0.5}
-      >
-        <text x="170" y="180" textAnchor="end">
-          R32
-        </text>
-        <text x="388" y="209" textAnchor="middle">
-          Wait
-        </text>
-        <text x="244" y="108" textAnchor="middle">
-          Start
         </text>
       </g>
     </svg>
@@ -495,16 +430,16 @@ export function ReceiptUnverifiedDiagram({
           Token
         </text>
         <text x="136" y="262" textAnchor="middle">
-          R-01
+          R-1
         </text>
         <text x="208" y="262" textAnchor="middle">
-          R-02
+          R-2
         </text>
         <text x="352" y="262" textAnchor="middle">
-          R-04
+          R-4
         </text>
         <text x="424" y="262" textAnchor="middle">
-          R-05
+          R-5
         </text>
         <text x="108" y="218">
           Issued receipts

@@ -12,7 +12,7 @@
       ],
       "oobSteps": [
         "Stop. Do not change anything in your payment system.",
-        "Find the supplier or customer phone number in your own directory or last paid invoice—not in this message.",
+        "Find the supplier or customer phone number in your own directory or last paid invoice, not in this message.",
         "Call that number and ask for accounts payable or the manager who handles banking.",
         "Read back only the digits you already have on file and ask whether any change was requested.",
         "If they confirm a change, have them send updated details through your normal secure channel and require a second manager sign-off before saving."
@@ -35,7 +35,7 @@
       ],
       "oobSteps": [
         "Do not tell the driver to divert yet.",
-        "Call the shipper or receiver using the number in your TMS or partner list—not in the email.",
+        "Call the shipper or receiver using the number in your TMS or partner list, not in the email.",
         "Confirm dock, yard gate, and appointment with whoever runs receiving.",
         "If the change is real, update the load in your system and notify the driver by your normal dispatch line.",
         "Have a second person review high-value or temperature-controlled loads before release."
@@ -127,7 +127,7 @@
       ],
       "oobSteps": [
         "Pause shipment until credit is approved through your normal process.",
-        "Call trade references using numbers you look up—not numbers in the application.",
+        "Call trade references using numbers you look up, not numbers in the application.",
         "Confirm the business with your sales manager using contacts already on file.",
         "Start with prepay or COD if policy allows until credit is established.",
         "Document who approved any exception."
