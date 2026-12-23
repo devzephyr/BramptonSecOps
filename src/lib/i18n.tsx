@@ -97,7 +97,7 @@ export type Messages = {
   statusRejected: string;
   statusRevoked: string;
   scheduled: string;
-  alerts: string;
+  alertCount: (n: number) => string;
   noAlerts: string;
   holdCall: string;
   notApproval: string;
@@ -408,7 +408,6 @@ export type Messages = {
   lotStored: string;
   lotStaged: string;
   lotOnHold: string;
-  alertOne: string;
   receiptAuthentic: string;
   stepText: Record<StepCode, string>;
   publicReceipt: {
@@ -523,7 +522,7 @@ const en: Messages = {
   statusRejected: "Rejected",
   statusRevoked: "Revoked",
   scheduled: "Scheduled",
-  alerts: "alerts",
+  alertCount: (n) => `${n} ${n === 1 ? "alert" : "alerts"}`,
   noAlerts: "No alerts yet.",
   holdCall: "Complete each step and name who you spoke with to continue.",
   notApproval: "Proof of delivery only.",
@@ -865,7 +864,6 @@ const en: Messages = {
   lotStored: "Stored",
   lotStaged: "Staged for pickup",
   lotOnHold: "On hold",
-  alertOne: "alert",
   receiptAuthentic: "Authentic",
   stepText: {
     "bank_change.stop": "Stop. Do not change anything in your payment system.",
@@ -1052,7 +1050,8 @@ const fr: Messages = {
   statusRejected: "Refusé",
   statusRevoked: "Révoqué",
   scheduled: "Planifié",
-  alerts: "alertes",
+  // French counts zero as singular.
+  alertCount: (n) => `${n} ${n < 2 ? "alerte" : "alertes"}`,
   noAlerts: "Aucune alerte pour l’instant.",
   holdCall: "Terminez chaque étape et indiquez à qui vous avez parlé pour continuer.",
   notApproval: "Preuve de livraison uniquement.",
@@ -1396,7 +1395,6 @@ const fr: Messages = {
   lotStored: "Entreposé",
   lotStaged: "Prêt pour le ramassage",
   lotOnHold: "En attente",
-  alertOne: "alerte",
   receiptAuthentic: "Authentique",
   stepText: {
     "bank_change.stop": "Arrêtez. Ne modifiez rien dans votre système de paiement.", // fr-review
