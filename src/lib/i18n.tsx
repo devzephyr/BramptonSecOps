@@ -412,17 +412,16 @@ export type Messages = {
   stepText: Record<StepCode, string>;
   publicReceipt: {
     pageTitle: string;
-    intro: string;
+    approved: Record<string, string>;
+    codeCheck: string;
     authentic: string;
     checking: string;
     notConfirmed: string;
     badSignature: string;
     mismatch: string;
     checkUnavailable: string;
-    request: string;
     summary: string;
     confirmedByPhone: string;
-    codeHint: string;
     approvers: string;
     twoPerson: string;
     userVerified: string;
@@ -458,7 +457,7 @@ const en: Messages = {
   arrived: "Arrived",
   delayed: "Delayed",
   matches: "Supporting documents attached",
-  notGov: "Issued by SupplyChek. Not a government certification.",
+  notGov: "SupplyChek is a private service, not a government agency.",
   jevNote: "Suggested automatically from the request text.",
   empty: "Nothing here yet.",
   dual: "High-risk changes need two different approvers. Each approves with their own passkey.",
@@ -933,17 +932,26 @@ const en: Messages = {
   },
   publicReceipt: {
     pageTitle: "SupplyChek verification receipt",
-    intro: "Proof that this change was checked and approved before anyone acted on it",
+    approved: {
+      bank_change: "Bank change approved",
+      destination_change: "Destination change approved",
+      credential_request: "Access request approved",
+      new_carrier: "New carrier approved",
+      ot_remote: "Plant remote access approved",
+      first_order_credit: "First-order credit approved",
+      truck_status_update: "Truck status approved",
+      schedule_only: "Schedule change approved",
+      bol_pod_alter: "Bill or seal change approved",
+    },
+    codeCheck: "Reference {code}. Ask your contact to read their reference aloud. If they match, you're both looking at this approval.",
     authentic: "Authentic receipt",
     checking: "Checking authenticity…",
     notConfirmed: "This receipt could not be confirmed as authentic",
     badSignature: "The signature on this receipt is not valid. Do not rely on it.",
     mismatch: "The signed details do not match this receipt. Do not rely on it.",
     checkUnavailable: "The signature could not be checked right now. Reload the page to try again.",
-    request: "Request",
     summary: "Summary (sensitive numbers partly hidden)",
     confirmedByPhone: "Confirmed by phone",
-    codeHint: "Ask your contact to read you their code. If it matches, you are both looking at the same approved request.",
     approvers: "Approvers",
     twoPerson: "Two-person approval",
     userVerified: "Each approver confirmed with fingerprint, face, or PIN",
@@ -986,7 +994,7 @@ const fr: Messages = {
   arrived: "Arrivé",
   delayed: "En retard",
   matches: "Pièces justificatives jointes", // fr-review
-  notGov: "Émis par SupplyChek. Il ne s’agit pas d’une certification gouvernementale.", // fr-review
+  notGov: "SupplyChek est un service privé, pas un organisme gouvernemental.", // fr-review
   jevNote: "Suggérées automatiquement d’après la demande.",
   empty: "Rien ici pour le moment.",
   dual: "Les changements à risque exigent deux approbateurs différents, chacun avec sa propre clé d’accès.",
@@ -1464,17 +1472,26 @@ const fr: Messages = {
   },
   publicReceipt: {
     pageTitle: "Reçu de vérification SupplyChek", // fr-review
-    intro: "Preuve que ce changement a été vérifié et approuvé avant toute action", // fr-review
+    approved: {
+      bank_change: "Changement bancaire approuvé", // fr-review
+      destination_change: "Changement de destination approuvé", // fr-review
+      credential_request: "Demande d’accès approuvée", // fr-review
+      new_carrier: "Nouveau transporteur approuvé", // fr-review
+      ot_remote: "Accès à distance à l’usine approuvé", // fr-review
+      first_order_credit: "Crédit de première commande approuvé", // fr-review
+      truck_status_update: "État du camion approuvé", // fr-review
+      schedule_only: "Changement d’horaire approuvé", // fr-review
+      bol_pod_alter: "Changement de connaissement ou de scellé approuvé", // fr-review
+    },
+    codeCheck: "Référence {code}. Demandez à votre contact de lire sa référence à voix haute. Si les deux correspondent, vous regardez la même approbation.", // fr-review
     authentic: "Reçu authentique", // fr-review
     checking: "Vérification de l’authenticité…", // fr-review
     notConfirmed: "L’authenticité de ce reçu n’a pas pu être confirmée", // fr-review
     badSignature: "La signature de ce reçu n’est pas valide. Ne vous y fiez pas.", // fr-review
     mismatch: "Les renseignements signés ne correspondent pas à ce reçu. Ne vous y fiez pas.", // fr-review
     checkUnavailable: "La signature n’a pas pu être vérifiée pour le moment. Rechargez la page pour réessayer.", // fr-review
-    request: "Demande", // fr-review
     summary: "Résumé (numéros sensibles partiellement masqués)", // fr-review
     confirmedByPhone: "Confirmé par téléphone", // fr-review
-    codeHint: "Demandez à votre contact de vous lire son code. S’il correspond, vous regardez tous les deux la même demande approuvée.", // fr-review
     approvers: "Approbateurs", // fr-review
     twoPerson: "Approbation par deux personnes", // fr-review
     userVerified: "Chaque approbateur a confirmé avec son empreinte, son visage ou son NIP", // fr-review

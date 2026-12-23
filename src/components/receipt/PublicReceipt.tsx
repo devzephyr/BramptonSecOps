@@ -155,10 +155,6 @@ function SummaryBlock({
         <dt className="text-muted-foreground">{t.orgLabel}</dt>
         <dd className="font-medium">{claims.org}</dd>
       </div>
-      <div className="grid gap-0.5">
-        <dt className="text-muted-foreground">{t.who}</dt>
-        <dd className="font-medium">{claims.counterparty}</dd>
-      </div>
       {onFileRedacted ? (
         <div className="grid gap-1">
           <dt className="text-muted-foreground">{t.onFile}</dt>
@@ -302,27 +298,22 @@ export function PublicReceipt({
     );
   }
 
+  // Say "approved" only once the signature proves it.
+  const verified = verify.status === "verified";
+  const type = requestTitle(claims.requestType, lang);
+  const [beforeCode, afterCode] = text.codeCheck.split("{code}");
+
   return (
     <main className="public-receipt mx-auto min-h-screen max-w-2xl p-6 pb-16">
-      <div
-        className="receipt-watermark pointer-events-none fixed inset-0 flex items-center justify-center opacity-[0.07] print:opacity-20"
-        aria-hidden="true"
-        role="presentation"
-      >
-        <p className="max-w-md rotate-[-18deg] text-center font-heading text-lg">
-          {t.notGov}
-        </p>
-      </div>
-
       <Card className="print-stamp relative">
         <CardHeader className="gap-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
               <h1 className="font-heading font-semibold text-xl leading-snug">
-                {t.receiptTitle}
+                {verified ? (text.approved[claims.requestType] ?? type) : type}
               </h1>
               <CardDescription className="mt-1">
-                {text.intro}
+                {claims.counterparty}
               </CardDescription>
             </div>
             <div className="no-print flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
@@ -363,15 +354,6 @@ export function PublicReceipt({
           ) : null}
         </CardHeader>
         <CardContent className="grid gap-6">
-          <p className="text-muted-foreground text-xs print:text-foreground">
-            {t.notGov}
-          </p>
-
-          <section className="grid gap-2">
-            <h2 className="font-heading font-semibold text-sm">{text.request}</h2>
-            <p className="text-sm">{requestTitle(claims.requestType, lang)}</p>
-          </section>
-
           <section className="grid gap-2">
             <h2 className="font-heading font-semibold text-sm">
               {text.summary}
@@ -384,12 +366,10 @@ export function PublicReceipt({
           </section>
 
           <section className="grid gap-2">
-            <h2 className="font-heading font-semibold text-sm">{t.referenceCode}</h2>
-            <p className="font-mono text-base font-semibold tracking-wider">
-              {referenceCode(claims.payloadHash)}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {text.codeHint}
+            <p className="text-sm">
+              {beforeCode}
+              <span className="font-mono text-base font-semibold tracking-wider">{referenceCode(claims.payloadHash)}</span>
+              {afterCode}
             </p>
             <p className="text-sm">{label(t.matches, lang)} {claims.matchesUploaded ? t.yes : t.no}</p>
           </section>
@@ -428,6 +408,7 @@ export function PublicReceipt({
               <p className="font-mono break-all">{claims.payloadHash}</p>
               <p className="mt-1 font-mono">{label(text.receiptId, lang)} {data.token}</p>
             </details>
+            <p className="mt-2 print:text-foreground">{t.notGov}</p>
           </section>
         </CardContent>
       </Card>
