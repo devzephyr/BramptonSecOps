@@ -413,18 +413,18 @@ export type Messages = {
   publicReceipt: {
     pageTitle: string;
     approved: Record<string, string>;
-    codeCheck: string;
     authentic: string;
     checking: string;
     notConfirmed: string;
     badSignature: string;
     mismatch: string;
     checkUnavailable: string;
+    codeHint: string;
     summary: string;
-    confirmedByPhone: string;
+    phoneCheck: string;
+    done: string;
+    passkey: string;
     approvers: string;
-    twoPerson: string;
-    userVerified: string;
     issued: string;
     receiptId: string;
     unavailable: string;
@@ -943,18 +943,18 @@ const en: Messages = {
       schedule_only: "Schedule change approved",
       bol_pod_alter: "Bill or seal change approved",
     },
-    codeCheck: "Reference {code}. Ask your contact to read their reference aloud. If they match, you're both looking at this approval.",
     authentic: "Authentic receipt",
     checking: "Checking authenticity…",
     notConfirmed: "This receipt could not be confirmed as authentic",
     badSignature: "The signature on this receipt is not valid. Do not rely on it.",
     mismatch: "The signed details do not match this receipt. Do not rely on it.",
     checkUnavailable: "The signature could not be checked right now. Reload the page to try again.",
-    summary: "Summary (sensitive numbers partly hidden)",
-    confirmedByPhone: "Confirmed by phone",
+    codeHint: "Read this code to your contact. It should match theirs.",
+    summary: "Summary",
+    phoneCheck: "Phone check",
+    done: "Done",
+    passkey: "Passkey",
     approvers: "Approvers",
-    twoPerson: "Two-person approval",
-    userVerified: "Each approver confirmed with fingerprint, face, or PIN",
     issued: "Issued {date}",
     receiptId: "Receipt ID",
     unavailable: "Receipt unavailable",
@@ -1483,18 +1483,18 @@ const fr: Messages = {
       schedule_only: "Changement d’horaire approuvé", // fr-review
       bol_pod_alter: "Changement de connaissement ou de scellé approuvé", // fr-review
     },
-    codeCheck: "Référence {code}. Demandez à votre contact de lire sa référence à voix haute. Si les deux correspondent, vous regardez la même approbation.", // fr-review
     authentic: "Reçu authentique", // fr-review
     checking: "Vérification de l’authenticité…", // fr-review
     notConfirmed: "L’authenticité de ce reçu n’a pas pu être confirmée", // fr-review
     badSignature: "La signature de ce reçu n’est pas valide. Ne vous y fiez pas.", // fr-review
     mismatch: "Les renseignements signés ne correspondent pas à ce reçu. Ne vous y fiez pas.", // fr-review
     checkUnavailable: "La signature n’a pas pu être vérifiée pour le moment. Rechargez la page pour réessayer.", // fr-review
-    summary: "Résumé (numéros sensibles partiellement masqués)", // fr-review
-    confirmedByPhone: "Confirmé par téléphone", // fr-review
+    codeHint: "Lisez ce code à votre contact. Il devrait correspondre au sien.", // fr-review
+    summary: "Résumé", // fr-review
+    phoneCheck: "Vérification par téléphone", // fr-review
+    done: "Faite", // fr-review
+    passkey: "Clé d’accès", // fr-review
     approvers: "Approbateurs", // fr-review
-    twoPerson: "Approbation par deux personnes", // fr-review
-    userVerified: "Chaque approbateur a confirmé avec son empreinte, son visage ou son NIP", // fr-review
     issued: "Émis le {date}", // fr-review
     receiptId: "Identifiant du reçu", // fr-review
     unavailable: "Reçu non disponible", // fr-review

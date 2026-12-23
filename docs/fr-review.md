@@ -80,18 +80,18 @@ Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 | `publicReceipt.approved.truck_status_update` | Truck status approved | État du camion approuvé |
 | `publicReceipt.approved.schedule_only` | Schedule change approved | Changement d’horaire approuvé |
 | `publicReceipt.approved.bol_pod_alter` | Bill or seal change approved | Changement de connaissement ou de scellé approuvé |
-| `publicReceipt.codeCheck` | Reference {code}. Ask your contact to read their reference aloud. If they match, you're both looking at this approval. | Référence {code}. Demandez à votre contact de lire sa référence à voix haute. Si les deux correspondent, vous regardez la même approbation. |
 | `publicReceipt.authentic` | Authentic receipt | Reçu authentique |
 | `publicReceipt.checking` | Checking authenticity… | Vérification de l’authenticité… |
 | `publicReceipt.notConfirmed` | This receipt could not be confirmed as authentic | L’authenticité de ce reçu n’a pas pu être confirmée |
 | `publicReceipt.badSignature` | The signature on this receipt is not valid. Do not rely on it. | La signature de ce reçu n’est pas valide. Ne vous y fiez pas. |
 | `publicReceipt.mismatch` | The signed details do not match this receipt. Do not rely on it. | Les renseignements signés ne correspondent pas à ce reçu. Ne vous y fiez pas. |
 | `publicReceipt.checkUnavailable` | The signature could not be checked right now. Reload the page to try again. | La signature n’a pas pu être vérifiée pour le moment. Rechargez la page pour réessayer. |
-| `publicReceipt.summary` | Summary (sensitive numbers partly hidden) | Résumé (numéros sensibles partiellement masqués) |
-| `publicReceipt.confirmedByPhone` | Confirmed by phone | Confirmé par téléphone |
+| `publicReceipt.codeHint` | Read this code to your contact. It should match theirs. | Lisez ce code à votre contact. Il devrait correspondre au sien. |
+| `publicReceipt.summary` | Summary | Résumé |
+| `publicReceipt.phoneCheck` | Phone check | Vérification par téléphone |
+| `publicReceipt.done` | Done | Faite |
+| `publicReceipt.passkey` | Passkey | Clé d’accès |
 | `publicReceipt.approvers` | Approvers | Approbateurs |
-| `publicReceipt.twoPerson` | Two-person approval | Approbation par deux personnes |
-| `publicReceipt.userVerified` | Each approver confirmed with fingerprint, face, or PIN | Chaque approbateur a confirmé avec son empreinte, son visage ou son NIP |
 | `publicReceipt.issued` | Issued {date} | Émis le {date} |
 | `publicReceipt.receiptId` | Receipt ID | Identifiant du reçu |
 | `publicReceipt.unavailable` | Receipt unavailable | Reçu non disponible |

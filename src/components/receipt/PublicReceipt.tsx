@@ -113,17 +113,17 @@ function label(text: string, lang: Lang) {
   return lang === "fr" ? `${text}\u00a0:` : `${text}:`;
 }
 
-function formatToronto(iso: string, lang: Lang) {
-  return new Intl.DateTimeFormat(lang === "fr" ? "fr-CA" : "en-CA", {
+function formatToronto(iso: string, lang: Lang, seconds = false) {
+  // en-CA writes "a.m."; the receipt uses "AM".
+  return new Intl.DateTimeFormat(lang === "fr" ? "fr-CA" : "en-US", {
     timeZone: "America/Toronto",
     year: "numeric",
-    month: "long",
+    month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-    timeZoneName: "shortOffset",
+    second: seconds ? "2-digit" : undefined,
+    timeZoneName: "short",
   }).format(new Date(iso));
 }
 
@@ -158,7 +158,7 @@ function SummaryBlock({
       {onFileRedacted ? (
         <div className="grid gap-1">
           <dt className="text-muted-foreground">{t.onFile}</dt>
-          <dd className="font-mono text-xs">
+          <dd>
             {Object.entries(onFileRedacted).map(([key, value]) => (
               <div key={key}>
                 {label(fieldName(key, t), lang)} {value}
@@ -170,7 +170,7 @@ function SummaryBlock({
       {requestedRedacted ? (
         <div className="grid gap-1">
           <dt className="text-muted-foreground">{t.requestedChange}</dt>
-          <dd className="font-mono text-xs">
+          <dd>
             {Object.entries(requestedRedacted).map(([key, value]) => (
               <div key={key}>
                 {label(fieldName(key, t), lang)} {value}
@@ -181,10 +181,11 @@ function SummaryBlock({
       ) : null}
       {claims.oobNote?.trim() ? (
         <div className="grid gap-0.5">
-          <dt className="text-muted-foreground">{t.publicReceipt.confirmedByPhone}</dt>
-          <dd>{claims.oobNote.trim()}</dd>
+          <dt className="text-muted-foreground">{t.publicReceipt.phoneCheck}</dt>
+          <dd>{t.publicReceipt.done}</dd>
         </div>
       ) : null}
+      {claims.matchesUploaded ? <div>{t.matches}</div> : null}
     </dl>
   );
 }
@@ -301,7 +302,6 @@ export function PublicReceipt({
   // Say "approved" only once the signature proves it.
   const verified = verify.status === "verified";
   const type = requestTitle(claims.requestType, lang);
-  const [beforeCode, afterCode] = text.codeCheck.split("{code}");
 
   return (
     <main className="public-receipt mx-auto min-h-screen max-w-2xl p-6 pb-16">
@@ -315,6 +315,10 @@ export function PublicReceipt({
               <CardDescription className="mt-1">
                 {claims.counterparty}
               </CardDescription>
+              <p className="mt-4 font-mono text-2xl font-semibold tracking-wider">
+                {referenceCode(claims.payloadHash)}
+              </p>
+              <p className="mt-1 text-sm">{text.codeHint}</p>
             </div>
             <div className="no-print flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
               {verify.status === "verified" ? (
@@ -366,47 +370,31 @@ export function PublicReceipt({
           </section>
 
           <section className="grid gap-2">
-            <p className="text-sm">
-              {beforeCode}
-              <span className="font-mono text-base font-semibold tracking-wider">{referenceCode(claims.payloadHash)}</span>
-              {afterCode}
-            </p>
-            <p className="text-sm">{label(t.matches, lang)} {claims.matchesUploaded ? t.yes : t.no}</p>
-          </section>
-
-          <section className="grid gap-2">
             <h2 className="font-heading font-semibold text-sm">{text.approvers}</h2>
             <ul className="grid gap-2 text-sm">
               {claims.approvers.map((approver) => (
                 <li key={`${approver.name}-${approver.approvedAt}`} className="flex flex-wrap gap-x-3">
                   <span className="font-medium">{approver.name}</span>
-                  <span className="text-muted-foreground">{roleName(approver.role, t)}</span>
+                  <span className="text-muted-foreground">{roleName(approver.role, t)}{claims.uv ? `, ${text.passkey}` : ""}</span>
                   <span className="text-muted-foreground">{formatToronto(approver.approvedAt, lang)}</span>
                 </li>
               ))}
             </ul>
           </section>
 
-          <section className="grid gap-1 text-sm">
-            <p>
-              {label(text.twoPerson, lang)}{" "}
-              <span className="font-medium">
-                {claims.dualControl ? t.yes : t.no}
-              </span>
-            </p>
-            <p>
-              {label(text.userVerified, lang)}{" "}
-              <span className="font-medium">{claims.uv ? t.yes : t.no}</span>
-            </p>
-          </section>
-
           <section className="border-t pt-4 text-muted-foreground text-xs">
             <p>{text.issued.replace("{date}", formatToronto(data.createdAt, lang))}</p>
             <details className="mt-2">
               <summary className="cursor-pointer">{t.technicalDetails}</summary>
+              {claims.approvers.map((approver) => (
+                <p key={`${approver.name}-${approver.approvedAt}`} className="mt-1">
+                  {label(approver.name, lang)} {formatToronto(approver.approvedAt, lang, true)}
+                </p>
+              ))}
+              <p className="mt-1">{text.issued.replace("{date}", formatToronto(data.createdAt, lang, true))}</p>
               <p className="mt-1">{label(t.fullFingerprint, lang)}</p>
-              <p className="font-mono break-all">{claims.payloadHash}</p>
-              <p className="mt-1 font-mono">{label(text.receiptId, lang)} {data.token}</p>
+              <p className="break-all">{claims.payloadHash}</p>
+              <p className="mt-1 break-all">{label(text.receiptId, lang)} {data.token}</p>
             </details>
             <p className="mt-2 print:text-foreground">{t.notGov}</p>
           </section>
