@@ -130,9 +130,6 @@
     <path data-plotter-role="guide" d="M216 88L216 56 M344 88L344 56" />
     <path data-plotter-role="dimension" stroke-linecap="butt" stroke-linejoin="miter" d="M216 64L344 64 M212 68L220 60 M340 68L348 60" />
     <text x="280" y="56" fill="currentColor" stroke="none" font-size="10" font-weight="400" opacity="0.5" text-anchor="middle">Verification link</text>
-    <path data-plotter-role="guide" d="M252 300L252 340 M308 300L308 340" />
-    <path data-plotter-role="dimension" stroke-linecap="butt" stroke-linejoin="miter" d="M252 332L308 332 M248 336L256 328 M304 336L312 328" />
-    <text x="280" y="324" fill="currentColor" stroke="none" font-size="10" font-weight="400" opacity="0.5" text-anchor="middle">u</text>
   </g>
 
   <!-- Labels -->

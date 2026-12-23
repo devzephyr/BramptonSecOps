@@ -399,25 +399,6 @@ export function ReceiptUnverifiedDiagram({
         >
           Verification link
         </text>
-        <path data-plotter-role="guide" d="M252 300L252 340 M308 300L308 340" />
-        <path
-          data-plotter-role="dimension"
-          strokeLinecap="butt"
-          strokeLinejoin="miter"
-          d="M252 332L308 332 M248 336L256 328 M304 336L312 328"
-        />
-        <text
-          x="280"
-          y="324"
-          fill="currentColor"
-          stroke="none"
-          fontSize={10}
-          fontWeight={400}
-          opacity={0.5}
-          textAnchor="middle"
-        >
-          u
-        </text>
       </g>
       <g
         fill="currentColor"
@@ -589,32 +570,7 @@ export function RouteInterruptedDiagram({
         <path d="M104 300H168A48 48 0 0 0 216 252V244A32 32 0 0 1 248 212H272" />
         <path d="M104 284V300M272 196V212" />
       </g>
-      <g data-plotter-role="leader">
-        <path d="M162 252H174M168 246V258" />
-        <path d="M242 244H254M248 238V250" />
-        <path d="M214.06 210.06L188 184H158" />
-        <path d="M208.06 210.06H214.06V204.06" />
-      </g>
       <g>
-        <path data-plotter-role="guide" d="M272 188L272 74 M320 100L320 74" />
-        <path
-          data-plotter-role="dimension"
-          strokeLinecap="butt"
-          strokeLinejoin="miter"
-          d="M272 82L320 82 M268 86L276 78 M316 86L324 78"
-        />
-        <text
-          x="296"
-          y="74"
-          fill="currentColor"
-          stroke="none"
-          fontSize={10}
-          fontWeight={400}
-          opacity={0.5}
-          textAnchor="middle"
-        >
-          u
-        </text>
         <path data-plotter-role="guide" d="M320 308L320 344 M448 308L448 344" />
         <path
           data-plotter-role="dimension"
@@ -656,9 +612,6 @@ export function RouteInterruptedDiagram({
         fontWeight={400}
         opacity={0.5}
       >
-        <text x="152" y="187" textAnchor="end">
-          R48
-        </text>
         <text x="384" y="368" textAnchor="middle">
           No page at this address
         </text>
