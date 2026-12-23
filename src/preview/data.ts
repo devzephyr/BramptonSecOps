@@ -99,7 +99,7 @@ export const REQUESTS: { id: string; dual: boolean; en: string; fr: string }[] =
       id: "credential_request",
       dual: true,
       en: "Access request",
-      fr: "Demande d'accès", // fr-review
+      fr: "Demande d’accès", // fr-review
     },
     {
       id: "new_carrier",
@@ -111,7 +111,7 @@ export const REQUESTS: { id: string; dual: boolean; en: string; fr: string }[] =
       id: "ot_remote",
       dual: false,
       en: "Plant remote access",
-      fr: "Accès à distance à l'usine", // fr-review
+      fr: "Accès à distance à l’usine", // fr-review
     },
     {
       id: "first_order_credit",
@@ -290,7 +290,7 @@ export const SCENARIOS: {
   {
     id: "access",
     title: "Access request",
-    frTitle: "Demande d'accès",
+    frTitle: "Demande d’accès",
     requestType: "credential_request",
     partnerId: "don",
     rawText:
@@ -300,7 +300,7 @@ export const SCENARIOS: {
   {
     id: "ot",
     title: "Plant remote access",
-    frTitle: "Accès à distance à l'usine",
+    frTitle: "Accès à distance à l’usine",
     requestType: "ot_remote",
     partnerId: "ice",
     rawText:
@@ -310,7 +310,7 @@ export const SCENARIOS: {
   {
     id: "haul",
     title: "Mid-haul stop change",
-    frTitle: "Changement d'arrêt en route",
+    frTitle: "Changement d’arrêt en route",
     requestType: "destination_change",
     partnerId: "meats",
     loadSeedKey: "ld-malt",
@@ -342,7 +342,7 @@ export const SCENARIOS: {
   {
     id: "schedule",
     title: "Pickup time change",
-    frTitle: "Changement d'heure de ramassage",
+    frTitle: "Changement d’heure de ramassage",
     requestType: "schedule_only",
     partnerId: "harbour",
     rawText:

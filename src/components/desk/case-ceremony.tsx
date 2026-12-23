@@ -211,7 +211,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
         </Alert>
       )}
       <p className="text-sm font-medium">
-        {t.approvalProgress.replace("{done}", String(done)).replace("{needed}", String(needed))}
+        {t.approvalProgress(done, needed)}
       </p>
       {warnings.length > 0 && (
         <div className="flex flex-col gap-2">
