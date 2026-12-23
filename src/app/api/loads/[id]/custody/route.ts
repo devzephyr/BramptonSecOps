@@ -32,9 +32,9 @@ export async function POST(request: Request, { params }: Params) {
     return badRequest("Send exactly one of toUserId (a driver) or toFacility (a warehouse or yard).");
   }
   const staff = hasRole(user, MANAGERS);
-  if (toUserId && !staff) return forbidden("Only a manager can hand a load to another driver.");
+  if (toUserId && !staff) return forbidden("Only logistics can hand a load to another driver.");
   if (!staff && user.role !== "driver" && !hasRole(user, RECEIVERS)) {
-    return forbidden("Your role cannot record custody transfers.");
+    return forbidden("Your role can't hand off loads.");
   }
 
   const sealNumber = typeof body.sealNumber === "string" ? body.sealNumber.trim().slice(0, 40) || null : null;
@@ -138,7 +138,7 @@ export async function POST(request: Request, { params }: Params) {
         role: "driver",
         kind: "load_reassigned",
         title: `Load ${updated.loadRef} handed off`,
-        body: `${user.name} recorded the load going to ${toLabel}. Stop sharing your position for it.`,
+        body: `${user.name} handed it to ${toLabel}. Stop sharing your location.`,
         href: "/driver",
         emailStatus: "in-app",
       });
@@ -150,7 +150,7 @@ export async function POST(request: Request, { params }: Params) {
         role: "driver",
         kind: "load_reassigned",
         title: `Load ${updated.loadRef} handed off`,
-        body: `${user.name} recorded the load going to ${toLabel}. You are no longer the co-driver on it.`,
+        body: `${user.name} handed it to ${toLabel}. You're no longer the co-driver.`,
         href: "/driver",
         emailStatus: "in-app",
       });

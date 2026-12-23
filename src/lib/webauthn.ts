@@ -100,10 +100,10 @@ export async function verifyRegistration(input: {
   enrollmentHash?: string;
 }) {
   const challenge = extractClientChallenge(input.response);
-  if (!challenge) throw new Error("Challenge missing or malformed.");
+  if (!challenge) throw new Error("Could not create the passkey. Try again.");
   const body = input.response as RegistrationResponseJSON;
   if (!(await markChallengeUsed(challenge, "register", input.userId))) {
-    throw new Error("Challenge expired or already used.");
+    throw new Error("That passkey request expired. Try again.");
   }
   const verification = await verifyRegistrationResponse({
     response: body,
@@ -113,7 +113,7 @@ export async function verifyRegistration(input: {
     requireUserVerification: true,
   });
   if (!verification.verified || !verification.registrationInfo) {
-    throw new Error("Registration could not be verified.");
+    throw new Error("Could not create the passkey. Try again.");
   }
   const { credential, aaguid, credentialDeviceType, credentialBackedUp } =
     verification.registrationInfo;
@@ -128,7 +128,7 @@ export async function verifyRegistration(input: {
         },
         data: { enrollmentTokenHash: null, enrollmentTokenExpires: null },
       });
-      if (consumed.count !== 1) throw new Error("Enrollment code already used or expired.");
+      if (consumed.count !== 1) throw new Error("That code was already used or has expired. Ask your admin for a new one.");
     }
     await tx.webAuthnCredential.create({
       data: {
@@ -180,20 +180,20 @@ export async function verifyAssertion(input: {
   const clientChallenge = extractClientChallenge(input.response);
   const body = input.response as AuthenticationResponseJSON;
   if (!clientChallenge || typeof body.id !== "string" || !body.id) {
-    throw new Error("Passkey response is missing required fields.");
+    throw new Error("Your passkey could not be verified. Try again.");
   }
   if (input.expectedChallenge && clientChallenge !== input.expectedChallenge) {
-    throw new Error("Challenge mismatch.");
+    throw new Error("That passkey request expired. Try again.");
   }
   const challenge = input.expectedChallenge ?? clientChallenge;
   if (!challenge || !(await markChallengeUsed(challenge, input.kind))) {
-    throw new Error("Challenge expired or already used.");
+    throw new Error("That passkey request expired. Try again.");
   }
   const stored = await prisma.webAuthnCredential.findUnique({
     where: { credentialId: body.id },
     include: { user: true },
   });
-  if (!stored) throw new Error("Unknown credential.");
+  if (!stored) throw new Error("That passkey isn't registered here.");
   if (input.userId && stored.userId !== input.userId) {
     throw new Error("That passkey belongs to a different account.");
   }
@@ -213,7 +213,7 @@ export async function verifyAssertion(input: {
     requireUserVerification: true,
   });
   if (!verification.verified || !verification.authenticationInfo) {
-    throw new Error("Assertion could not be verified.");
+    throw new Error("Your passkey could not be verified. Try again.");
   }
   if (!verification.authenticationInfo.userVerified) {
     throw new Error("Confirm with your fingerprint, face, or device PIN to continue.");

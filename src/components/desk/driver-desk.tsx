@@ -127,7 +127,6 @@ export function DriverDesk() {
         <Card>
           <CardHeader>
             <CardTitle>{t.noLoads}</CardTitle>
-            <CardDescription>{t.noLoadsHint}</CardDescription>
           </CardHeader>
         </Card>
       </div>

@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, MANAGERS)) {
-    return forbidden("Only a manager or admin can approve.");
+    return forbidden("Only logistics or an admin can approve.");
   }
 
   let body: Record<string, unknown>;
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
 
       if (isLoadAffectingType(row.requestType) && !row.loadId) {
         return badRequest(
-          "This request needs a load before it can be approved. Open a new change request and pick the load.",
+          "This request has no load, so it can't be approved. Send a new one and pick the load.",
         );
       }
 
@@ -169,7 +169,7 @@ export async function POST(request: Request) {
             kind: "case_second_approval",
             requestType: row.requestType,
             counterparty: row.counterparty,
-            body: `${user.name} approved it. A second person needs to approve the same request.`,
+            body: `${user.name} approved it. A different person must approve it next.`,
           });
         }
         return { status, approverCount: distinctIds.length, receiptToken: null };

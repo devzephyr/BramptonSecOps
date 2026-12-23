@@ -13,11 +13,11 @@ export function badRequest(message: string) {
   return json({ error: message }, 400);
 }
 
-export function unauthorized(message = "Unauthorized") {
+export function unauthorized(message = "Sign in to continue.") {
   return json({ error: message }, 401);
 }
 
-export function forbidden(message = "Forbidden") {
+export function forbidden(message = "You don't have access to this.") {
   return json({ error: message }, 403);
 }
 

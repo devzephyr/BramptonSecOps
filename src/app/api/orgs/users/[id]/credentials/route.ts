@@ -16,7 +16,7 @@ export async function GET(_request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, MANAGERS)) {
-    return forbidden("Only managers can see credentials.");
+    return forbidden("Only logistics can see passkeys.");
   }
   const { id } = await params;
   if (!(await orgMember(user.orgId, id))) return notFound();
@@ -39,7 +39,7 @@ export async function DELETE(request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, MANAGERS)) {
-    return forbidden("Only managers can revoke credentials.");
+    return forbidden("Only logistics can remove passkeys.");
   }
   const { id } = await params;
   const target = await orgMember(user.orgId, id);

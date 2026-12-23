@@ -15,12 +15,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "SupplyChek",
   description:
-    "Check payment and dock requests before the load moves. Canadian cold-chain verification with passkeys.",
+    "Check payment and dock requests before the load moves.",
   manifest: "/manifest.webmanifest",
   openGraph: {
     title: "SupplyChek",
     description:
-      "Check payment and dock requests before the load moves. Canadian cold-chain verification with passkeys.",
+      "Check payment and dock requests before the load moves.",
     type: "website",
   },
 };

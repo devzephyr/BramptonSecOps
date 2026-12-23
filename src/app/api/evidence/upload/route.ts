@@ -74,7 +74,7 @@ export async function POST(request: Request) {
 
   const buffer = await readBodyWithLimit(request, MAX_EVIDENCE_BYTES);
   if (buffer === null) return json({ error: TOO_LARGE }, 413);
-  if (!buffer.length) return badRequest("Empty upload.");
+  if (!buffer.length) return badRequest("That file is empty.");
 
   const contentType = resolveEvidenceContentType(buffer, request.headers.get("content-type"));
   if (!contentType) {

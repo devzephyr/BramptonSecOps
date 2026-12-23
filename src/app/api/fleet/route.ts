@@ -9,7 +9,7 @@ import { forbidden, json, unauthorized } from "@/lib/http";
 export async function GET() {
   const user = await requireUser();
   if (!user) return unauthorized();
-  if (!hasRole(user, MANAGERS)) return forbidden("Only managers can see the fleet.");
+  if (!hasRole(user, MANAGERS)) return forbidden("Only logistics can see the fleet.");
 
   const now = new Date();
   const [drivers, loads] = await Promise.all([

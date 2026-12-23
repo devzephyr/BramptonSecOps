@@ -11,7 +11,7 @@ function text(value: unknown, max: number): string {
 export async function GET() {
   const user = await requireUser();
   if (!user) return unauthorized();
-  if (!hasRole(user, CASE_STAFF)) return forbidden("Only supplier or manager staff can view cases.");
+  if (!hasRole(user, CASE_STAFF)) return forbidden("Only supplier or logistics staff can view cases.");
 
   const rows = await prisma.directoryContact.findMany({
     where: { orgId: user.orgId },
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, MANAGERS)) {
-    return forbidden("Only a manager or admin can add to the directory.");
+    return forbidden("Only logistics or an admin can add to the directory.");
   }
 
   let body: Record<string, unknown>;
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   const bank = [institution, transit, account];
   if (bank.some(Boolean) && !bank.every((part) => /^\d+$/.test(part))) {
     return badRequest(
-      "Bank on file needs institution, transit, and account as digits.",
+      "Enter the institution, transit and account as digits only.",
     );
   }
 

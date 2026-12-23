@@ -6,7 +6,7 @@ import { PositionLine } from "@/components/desk/position-line";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toastManager } from "@/components/ui/toast";
@@ -102,7 +102,6 @@ export function ReceiverDesk() {
       <Card>
         <CardHeader>
           <CardTitle>{t.incoming}</CardTitle>
-          <CardDescription>{t.incomingHint}</CardDescription>
         </CardHeader>
         <CardPanel>
           <div className="overflow-x-auto">
@@ -141,10 +140,8 @@ export function ReceiverDesk() {
       <Card>
         <CardHeader>
           <CardTitle>{t.pod}</CardTitle>
-          <CardDescription>{t.podHint}</CardDescription>
         </CardHeader>
         <CardPanel className="flex flex-col gap-2">
-          <p className="text-sm text-muted-foreground">{t.notApproval}</p>
           {podError && (
             <Alert variant="error">
               <AlertDescription>{podError}</AlertDescription>

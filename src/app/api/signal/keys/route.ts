@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, CASE_STAFF)) {
-    return forbidden("Only supplier or logistics staff can publish messaging keys.");
+    return forbidden("Only supplier or logistics staff can use messages.");
   }
 
   let body: Record<string, unknown>;
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     !existingDevices.some((d) => d.deviceId === deviceId) &&
     existingDevices.length >= MAX_DEVICES_PER_USER
   ) {
-    return badRequest("Too many messaging devices registered for this account.");
+    return badRequest("You've set up messaging on too many devices.");
   }
 
   await prisma.$transaction(async (tx) => {

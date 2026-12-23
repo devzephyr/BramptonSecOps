@@ -47,7 +47,7 @@ export async function GET(_request: Request, { params }: Params) {
     throw error;
   }
   if (sha256Buffer(body) !== person.photoHash) {
-    return json({ error: "The stored photo no longer matches its recorded hash." }, 409);
+    return json({ error: "This photo was changed after it was uploaded, so it was blocked." }, 409);
   }
   return new Response(new Uint8Array(body), {
     headers: {
@@ -65,14 +65,14 @@ export async function POST(request: Request, { params }: Params) {
   if (!user) return unauthorized();
   const { id } = await params;
   if (user.id !== id && !hasRole(user, MANAGERS)) {
-    return forbidden("Only a manager can change someone else's photo.");
+    return forbidden("Only logistics can change someone else's photo.");
   }
   const target = await prisma.user.findFirst({ where: { id, orgId: user.orgId, role: "driver" }, select: { id: true } });
   if (!target) return notFound();
 
   const buffer = await readBodyWithLimit(request, MAX_PHOTO_BYTES);
   if (buffer === null) return json({ error: "Photo is larger than 1 MB." }, 413);
-  if (!buffer.length) return badRequest("Empty upload.");
+  if (!buffer.length) return badRequest("That file is empty.");
   const type = imageType(buffer);
   if (!type) return badRequest("Photo must be a JPEG, PNG, or WebP image.");
 

@@ -231,7 +231,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
         <Alert>
           <AlertTitle>{t.jevTitle}</AlertTitle>
           <AlertDescription>
-            {item.jev.map((label) => jevTitle(label, t)).join(", ")}. {t.jevNote}
+            {item.jev.map((label) => jevTitle(label, t)).join(", ")}
           </AlertDescription>
         </Alert>
       )}
@@ -239,7 +239,6 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
         <Card>
           <CardHeader>
             <CardTitle>{t.loggedRequest}</CardTitle>
-            <CardDescription>{t.loggedRequestHint}</CardDescription>
           </CardHeader>
           <CardPanel>
             <p className="whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">{rawText}</p>

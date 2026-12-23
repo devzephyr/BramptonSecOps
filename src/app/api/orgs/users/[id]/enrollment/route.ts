@@ -9,7 +9,7 @@ export async function POST(_request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, MANAGERS)) {
-    return forbidden("Only managers can issue enrollment codes.");
+    return forbidden("Only logistics can issue enrollment codes.");
   }
   const { id } = await params;
 

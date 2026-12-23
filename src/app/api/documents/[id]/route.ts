@@ -27,7 +27,7 @@ export async function GET(_request: Request, { params }: Params) {
     throw error;
   }
   if (sha256Buffer(body) !== asset.contentHash) {
-    return json({ error: "The stored file no longer matches the hash recorded at upload. It was not served." }, 409);
+    return json({ error: "This file was changed after it was uploaded, so the download was blocked." }, 409);
   }
 
   const filename = asset.label.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 120) || "document";

@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useEffect, useId, useRef, useState } from "react";
+import type { Messages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const PLOTTER_FONT_STYLE: React.CSSProperties = {
@@ -99,8 +100,10 @@ function sampleReleaseFrame(elapsedMs: number): ReleaseFrame {
 
 export function TwoPersonReleaseDiagram({
   className,
+  labels,
 }: {
   className?: string;
+  labels: Messages["landing"];
 }): React.ReactElement {
   const uid = useId();
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -225,11 +228,9 @@ export function TwoPersonReleaseDiagram({
       aria-describedby={descId}
       className={cn("h-auto w-full text-foreground", className)}
     >
-      <title id={titleId}>Two passkeys, one shared release</title>
+      <title id={titleId}>{labels.figureTitle}</title>
       <desc id={descId}>
-        A change request passes a callback on file, splits into two independent
-        approver tracks, and waits until both passkeys reach a single vertical
-        release bar before moving the dock.
+        {labels.figureDesc}
       </desc>
       <defs>
         <clipPath id={clipId}>
@@ -305,22 +306,22 @@ export function TwoPersonReleaseDiagram({
         opacity={0.72}
       >
         <text x="74" y="248" textAnchor="middle">
-          Request
+          {labels.figureRequest}
         </text>
         <text x="148" y="248" textAnchor="middle">
-          Callback
+          {labels.figureCall}
         </text>
         <text x="292" y="160" textAnchor="middle">
-          Approver 1
+          {labels.figureApprover1}
         </text>
         <text x="340" y="288" textAnchor="middle">
-          Approver 2
+          {labels.figureApprover2}
         </text>
         <text x="436" y="108" textAnchor="middle">
-          Release
+          {labels.figureRelease}
         </text>
         <text x="496" y="248" textAnchor="middle">
-          Dock
+          {labels.figureDock}
         </text>
       </g>
     </svg>
@@ -605,17 +606,6 @@ export function RouteInterruptedDiagram({
         </text>
         <text x="384" y="208" textAnchor="middle" fontSize={12}>
           404
-        </text>
-      </g>
-      <g
-        fill="currentColor"
-        stroke="none"
-        fontSize={10}
-        fontWeight={400}
-        opacity={0.5}
-      >
-        <text x="384" y="368" textAnchor="middle">
-          No page at this address
         </text>
       </g>
     </svg>

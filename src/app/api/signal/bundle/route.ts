@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, CASE_STAFF)) {
-    return forbidden("Only supplier or logistics staff can access messaging keys.");
+    return forbidden("Only supplier or logistics staff can use messages.");
   }
 
   const targetId = new URL(request.url).searchParams.get("userId");
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     },
   });
   if (!target || target.signalIdentity.length === 0) {
-    return notFound("No encryption keys for that user yet.");
+    return notFound("That person can't receive messages yet.");
   }
 
   const devices = [];
@@ -55,6 +55,6 @@ export async function GET(request: Request) {
         : null,
     });
   }
-  if (devices.length === 0) return notFound("No encryption keys for that user yet.");
+  if (devices.length === 0) return notFound("That person can't receive messages yet.");
   return jsonNoStore({ devices });
 }

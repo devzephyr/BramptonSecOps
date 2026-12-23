@@ -35,7 +35,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await requireUser();
   if (!user) return unauthorized();
-  if (!hasRole(user, CASE_STAFF)) return forbidden("Only supplier or logistics staff can open a verify case.");
+  if (!hasRole(user, CASE_STAFF)) return forbidden("Only supplier or logistics staff can send a request.");
 
   let body: Record<string, unknown>;
   try {
@@ -57,16 +57,16 @@ export async function POST(request: Request) {
     return badRequest("rawText is required.");
   }
   if (rawText.length > 5000) {
-    return badRequest("The sealed note is limited to 5,000 characters.");
+    return badRequest("Keep the request under 5,000 characters.");
   }
   if (typeof contactId !== "string") {
-    return badRequest("Pick a counterparty from the directory.");
+    return badRequest("Pick a partner from the directory.");
   }
 
   const contact = await prisma.directoryContact.findFirst({
     where: { id: contactId, orgId: user.orgId },
   });
-  if (!contact) return badRequest("Contact not found in your org.");
+  if (!contact) return badRequest("That partner is not in your directory.");
 
   let loadId: string | null = null;
   let loadFields: PayloadFields = {};
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     const load = await prisma.load.findFirst({
       where: { id: body.loadId, orgId: user.orgId },
     });
-    if (!load) return badRequest("Load not found in your org.");
+    if (!load) return badRequest("That load was not found.");
     if (load.currentStatus === "arrived") {
       return badRequest("That load is already delivered. Pick a load that is still open.");
     }
@@ -161,8 +161,8 @@ export async function POST(request: Request) {
     requestType,
     counterparty,
     body: meta.dualControl
-      ? `${user.name} opened it. It needs two different logistics approvers. Nothing is approved yet.`
-      : `${user.name} opened it. It needs one logistics approver to approve.`,
+      ? `${user.name} logged it. Not approved yet: it needs two different logistics approvers.`
+      : `${user.name} logged it. Not approved yet: it needs one logistics approver.`,
   });
 
   return json(serializeCase(updated, { includeRawText: true }), 201);

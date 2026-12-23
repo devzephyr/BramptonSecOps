@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { LoadStatus } from "@/components/desk/load-status";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LoadDialog } from "@/components/desk/load-dialog";
 import { useI18n } from "@/lib/i18n";
@@ -18,7 +18,6 @@ export function LoadsTable() {
     <Card>
       <CardHeader>
         <CardTitle>{t.loads}</CardTitle>
-        <CardDescription>{t.loadsHint}</CardDescription>
       </CardHeader>
       <CardPanel>
         <div className="overflow-x-auto">

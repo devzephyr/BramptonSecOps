@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toastManager } from "@/components/ui/toast";
@@ -175,7 +175,6 @@ export function DocumentUpload({
     <Card>
       <CardHeader>
         <CardTitle>{ledger ? t.records : t.documents}</CardTitle>
-        <CardDescription>{ledger ? t.recordsHint : t.documentsHint}</CardDescription>
       </CardHeader>
       <CardPanel className="flex flex-col gap-3">
         {error && (

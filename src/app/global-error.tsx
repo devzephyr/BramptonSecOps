@@ -19,8 +19,7 @@ export default function GlobalError({
         >
           <h1>Something went wrong</h1>
           <p>
-            SupplyChek hit an unexpected error. No approval was recorded by
-            this page. Reload and try again, and call the number on file
+            No approval was recorded by this page. Call the number on file
             before acting on any request.
           </p>
           <button type="button" onClick={() => reset()}>

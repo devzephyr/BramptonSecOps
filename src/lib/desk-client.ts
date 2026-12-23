@@ -84,7 +84,7 @@ export async function createPasskey(identity: SignInIdentity) {
   if (!optRes.ok) {
     throw new DeskApiError(
       optRes.status,
-      await failMessage(optRes, "Could not start passkey registration"),
+      await failMessage(optRes, "Could not create the passkey"),
     );
   }
   const { optionsJSON } = (await optRes.json()) as { optionsJSON: unknown };
@@ -102,7 +102,7 @@ export async function createPasskey(identity: SignInIdentity) {
   if (!verifyRes.ok) {
     throw new DeskApiError(
       verifyRes.status,
-      await failMessage(verifyRes, "Passkey registration was not verified"),
+      await failMessage(verifyRes, "Could not create the passkey"),
     );
   }
 }
@@ -117,7 +117,7 @@ export async function signInWithPasskey(identity: SignInIdentity) {
   if (!optRes.ok) {
     throw new DeskApiError(
       optRes.status,
-      await failMessage(optRes, "Could not start passkey sign-in"),
+      await failMessage(optRes, "Could not sign in"),
     );
   }
   const { hasPasskey, optionsJSON } = (await optRes.json()) as {
@@ -144,7 +144,7 @@ export async function signInWithPasskey(identity: SignInIdentity) {
   if (!verifyRes.ok) {
     throw new DeskApiError(
       verifyRes.status,
-      await failMessage(verifyRes, "Passkey sign-in was not verified"),
+      await failMessage(verifyRes, "Could not sign in"),
     );
   }
 }
@@ -460,7 +460,7 @@ export async function markNotificationRead(id: string) {
 export async function fetchLoads(): Promise<Load[]> {
   const res = await fetch("/api/loads", { credentials: "include" });
   if (!res.ok) {
-    throw new DeskApiError(res.status, await failMessage(res, "Could not load shipments"));
+    throw new DeskApiError(res.status, await failMessage(res, "Could not fetch loads"));
   }
   const body = (await parseJson(res)) as { loads?: ApiLoad[] } | null;
   return (body?.loads ?? []).map((row) => ({
@@ -557,7 +557,7 @@ export async function approveWithPasskey(caseId: string) {
   if (!verifyRes.ok) {
     throw new DeskApiError(
       verifyRes.status,
-      await failMessage(verifyRes, "Approval was not verified"),
+      await failMessage(verifyRes, "Could not confirm the approval"),
     );
   }
   return parseJson(verifyRes);
@@ -571,7 +571,7 @@ export async function postPosition(loadId: string, lat: number, lng: number) {
     body: JSON.stringify({ lat, lng }),
   });
   if (!res.ok) {
-    throw new DeskApiError(res.status, await failMessage(res, "Could not update position"));
+    throw new DeskApiError(res.status, await failMessage(res, "Could not share your location"));
   }
   return parseJson(res);
 }
@@ -842,7 +842,7 @@ export async function submitCase(input: {
     body: JSON.stringify(input),
   });
   if (!res.ok) {
-    throw new DeskApiError(res.status, await failMessage(res, "Could not submit case"));
+    throw new DeskApiError(res.status, await failMessage(res, "Could not send the request"));
   }
   return mapApiCase((await parseJson(res)) as ApiCase);
 }
@@ -915,7 +915,7 @@ export async function addContact(input: NewContact): Promise<Contact> {
     body: JSON.stringify(input),
   });
   if (!res.ok) {
-    throw new DeskApiError(res.status, await failMessage(res, "Could not add contact"));
+    throw new DeskApiError(res.status, await failMessage(res, "Could not add the partner"));
   }
   return (await parseJson(res)) as Contact;
 }
@@ -1034,7 +1034,7 @@ export async function revokeCredential(userId: string, credentialId: string): Pr
     body: JSON.stringify({ credentialId }),
   });
   if (!res.ok) {
-    throw new DeskApiError(res.status, await failMessage(res, "Could not revoke credential"));
+    throw new DeskApiError(res.status, await failMessage(res, "Could not remove the passkey"));
   }
 }
 
@@ -1050,7 +1050,7 @@ export type SavedScenario = {
 
 export async function fetchScenarios(): Promise<SavedScenario[]> {
   const res = await fetch("/api/scenarios", { credentials: "include" });
-  if (!res.ok) throw new DeskApiError(res.status, await failMessage(res, "Could not load scenarios"));
+  if (!res.ok) throw new DeskApiError(res.status, await failMessage(res, "Could not load templates"));
   const body = (await parseJson(res)) as { scenarios?: SavedScenario[] } | null;
   return body?.scenarios ?? [];
 }
@@ -1062,13 +1062,13 @@ export async function saveScenario(input: Omit<SavedScenario, "id" | "createdByI
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
-  if (!res.ok) throw new DeskApiError(res.status, await failMessage(res, "Could not save scenario"));
+  if (!res.ok) throw new DeskApiError(res.status, await failMessage(res, "Could not save the template"));
   return (await parseJson(res)) as SavedScenario;
 }
 
 export async function deleteScenario(id: string): Promise<void> {
   const res = await fetch(`/api/scenarios/${encodeURIComponent(id)}`, { method: "DELETE", credentials: "include" });
-  if (!res.ok) throw new DeskApiError(res.status, await failMessage(res, "Could not delete scenario"));
+  if (!res.ok) throw new DeskApiError(res.status, await failMessage(res, "Could not delete the template"));
 }
 
 export async function swapDrivers(loadId: string): Promise<void> {

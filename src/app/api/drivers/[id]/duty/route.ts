@@ -34,7 +34,7 @@ export async function GET(request: Request, { params }: Params) {
     return forbidden(
       user.role === "driver"
         ? "You can only read your own log."
-        : "Only drivers and managers can read duty logs.",
+        : "Only drivers and logistics can read duty logs.",
     );
   }
   const driver = await driverFor(user, id);
@@ -80,7 +80,7 @@ export async function POST(request: Request, { params }: Params) {
     return forbidden(
       user.role === "driver"
         ? "You can only write your own log."
-        : "Only drivers and managers can write to duty logs.",
+        : "Only drivers and logistics can write to duty logs.",
     );
   }
   const driver = await driverFor(user, id);

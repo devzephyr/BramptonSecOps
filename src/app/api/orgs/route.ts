@@ -89,5 +89,5 @@ export async function POST(request: Request) {
       if (!isUniqueViolation(err) || attempt === 4) throw err;
     }
   }
-  return badRequest("Could not pick an organization slug. Try a different name.");
+  return badRequest("That name can't be used. Try a different one.");
 }

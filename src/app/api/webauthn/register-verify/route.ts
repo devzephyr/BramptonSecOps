@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       user.enrollmentTokenExpires < new Date() ||
       !tokensEqual(hashEnrollmentCode(code), user.enrollmentTokenHash)
     ) {
-      return forbidden("An enrollment code from your admin is required.");
+      return forbidden("Enter the enrollment code from your admin.");
     }
     enrollmentHash = user.enrollmentTokenHash;
   }
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
     await verifyRegistration({ userId: user.id, response: body.response, enrollmentHash });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Registration failed.";
+      error instanceof Error ? error.message : "Could not create the passkey.";
     return badRequest(message);
   }
 

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogDescription, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toastManager } from "@/components/ui/toast";
@@ -137,7 +137,6 @@ function EditTeammate({
                 {t.jobTitle}
               </label>
               <TitleInput id="et-title" role={role} value={title} onChange={setTitle} />
-              <span className="text-xs text-muted-foreground">{t.jobTitleHint}</span>
             </div>
             <div className="flex gap-2">
               <Button type="submit" disabled={busy}>
@@ -222,7 +221,7 @@ export function TeamDesk() {
       await refresh();
     } catch (err) {
       if (err instanceof DeskApiError) setError(err.message);
-      else setError(err instanceof Error ? err.message : "Could not revoke credential.");
+      else setError(err instanceof Error ? err.message : "Could not remove the passkey.");
     }
   }
 
@@ -373,7 +372,6 @@ export function TeamDesk() {
       <Card>
         <CardHeader>
           <CardTitle>{t.addTeammate}</CardTitle>
-          <CardDescription>{t.addTeammateHint}</CardDescription>
         </CardHeader>
         <CardPanel className="flex flex-col gap-3">
           {formError && (
@@ -437,7 +435,6 @@ export function TeamDesk() {
                   {t.jobTitle}
                 </label>
                 <TitleInput id="tm-title" role={role} value={title} onChange={setTitle} />
-                <span className="text-xs text-muted-foreground">{t.jobTitleHint}</span>
               </div>
             </div>
             <div>

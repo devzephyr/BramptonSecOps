@@ -26,6 +26,19 @@ const EDITABLE = {
   reeferSetpoint: 20,
 } as const;
 type EditableKey = keyof typeof EDITABLE;
+/** Field names as the load history shows them. */
+const FIELD_LABEL: Record<string, string> = {
+  carrierName: "carrier",
+  plate: "plate",
+  trailer: "trailer",
+  origin: "origin",
+  destination: "destination",
+  commodity: "goods",
+  scheduledDock: "dock",
+  sealNumber: "seal",
+  reeferSetpoint: "setpoint",
+  eta: "ETA",
+};
 const REQUIRED: EditableKey[] = [
   "carrierName",
   "plate",
@@ -102,7 +115,7 @@ export async function PATCH(request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, MANAGERS)) {
-    return forbidden("Only a manager or admin can edit or hand off a load.");
+    return forbidden("Only logistics or an admin can edit or hand off a load.");
   }
   const { id } = await params;
 
@@ -230,7 +243,7 @@ export async function PATCH(request: Request, { params }: Params) {
     if (driverChanged)
       parts.push(`Driver → ${newDriver?.name ?? "unassigned"}`);
     if (coDriverChanged) parts.push(`Co-driver → ${newCoDriver?.name ?? "none"}`);
-    if (changed.length > 0) parts.push(`Updated ${changed.join(", ")}`);
+    if (changed.length > 0) parts.push(`Changed ${changed.map((key) => FIELD_LABEL[key] ?? key).join(", ")}`);
     if (handoffNote) parts.push(`at ${handoffNote}`);
     await tx.trackingEvent.create({
       data: {
@@ -278,7 +291,7 @@ export async function PATCH(request: Request, { params }: Params) {
           role: "driver",
           kind: "load_reassigned",
           title: `Load ${updated.loadRef} reassigned`,
-          body: `${user.name} handed this load to ${newDriver?.name ?? "nobody yet"}${handoffNote ? ` at ${handoffNote}` : ""}. Stop sharing your position for it.`,
+          body: `${newDriver ? `${user.name} handed it to ${newDriver.name}` : `${user.name} took you off this load`}${handoffNote ? ` at ${handoffNote}` : ""}. Stop sharing your location.`,
           href: "/driver",
           emailStatus: "in-app",
         });

@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       user.enrollmentTokenExpires < new Date() ||
       !tokensEqual(hashEnrollmentCode(code), user.enrollmentTokenHash)
     ) {
-      return forbidden("An enrollment code from your admin is required.");
+      return forbidden("Enter the enrollment code from your admin.");
     }
   }
 

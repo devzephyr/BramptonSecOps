@@ -81,7 +81,7 @@ export async function appendDuty(input: DutyInput): Promise<DutyEntry> {
       if (!isUniqueViolation(error)) throw error;
     }
   }
-  throw new Error("Could not append to the duty log. Try again.");
+  throw new Error("Could not save to the duty log. Try again.");
 }
 
 type DutyDb = Pick<Prisma.TransactionClient, "dutyEntry">;

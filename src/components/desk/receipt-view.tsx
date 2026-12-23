@@ -1,7 +1,6 @@
 "use client";
 
 import { referenceCode } from "@/lib/reference";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { ReceiptUnverifiedCompact } from "@/components/plotter/illustrations";
@@ -44,7 +43,7 @@ export function ReceiptView() {
     <Card className="print-stamp">
       <CardHeader>
         <CardTitle>{t.partnerCheck}</CardTitle>
-        <CardDescription>{requestTitle(item.requestType, lang)}</CardDescription>
+        <CardDescription>{t.publicReceipt.approved[item.requestType] ?? requestTitle(item.requestType, lang)}</CardDescription>
       </CardHeader>
       <CardPanel className="flex flex-col gap-3 text-sm">
         <p>{item.counterparty}</p>
@@ -70,15 +69,8 @@ export function ReceiptView() {
           </p>
         ))}
         <p>
-          {t.dualControl}: {item.dualControl ? t.yes : t.no}
-        </p>
-        <p>
           {t.userVerification}: {t.yes}
         </p>
-        <Alert variant="success">
-          <AlertTitle>{t.bytesLocked}</AlertTitle>
-          <AlertDescription>{t.bytesLockedBody}</AlertDescription>
-        </Alert>
         <p className="text-xs text-muted-foreground">{t.notGov}</p>
         <Button variant="outline" onClick={() => window.print()}>
           {t.print}

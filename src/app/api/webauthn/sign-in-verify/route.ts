@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Sign-in failed.";
+    const message = error instanceof Error ? error.message : "Could not sign in.";
     return badRequest(message);
   }
 }

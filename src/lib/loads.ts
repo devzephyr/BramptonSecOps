@@ -110,7 +110,7 @@ export async function applyApprovedCaseToLoad(
 ): Promise<void> {
   if (!isLoadAffectingType(input.requestType)) return;
   if (!input.loadId) {
-    throw new LoadChangeError("This request type needs a load before it can be approved.");
+    throw new LoadChangeError("This request has no load, so it can't be approved. Send a new one and pick the load.");
   }
 
   const locked = await tx.$queryRaw<{ id: string }[]>`
@@ -127,7 +127,7 @@ export async function applyApprovedCaseToLoad(
 
   const { data, summary } = loadUpdateFromRequested(fieldsForRequestType(input.requestType, input.requestedJson));
   if (Object.keys(data).length === 0) {
-    throw new LoadChangeError("This approved request has no load fields to apply.");
+    throw new LoadChangeError("This request doesn't change anything on the load.");
   }
   data.payloadHashOfLastApprovedChange = input.payloadHash;
 

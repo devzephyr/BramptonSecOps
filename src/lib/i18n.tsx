@@ -34,8 +34,6 @@ export type Messages = {
   delayed: string;
   matches: string;
   notGov: string;
-  jevNote: string;
-  empty: string;
   dual: string;
   signIn: string;
   firstTime: string;
@@ -52,7 +50,6 @@ export type Messages = {
   receiptApprovals: string;
   receiptSignature: string;
   receiptStamp: string;
-  receiptCaption: string;
   signOut: string;
   createPasskey: string;
   supplier: string;
@@ -83,7 +80,6 @@ export type Messages = {
   incoming: string;
   pod: string;
   partnerCheck: string;
-  dualControl: string;
   print: string;
   copy: string;
   copied: string;
@@ -100,13 +96,11 @@ export type Messages = {
   alertCount: (n: number) => string;
   noAlerts: string;
   holdCall: string;
-  notApproval: string;
   signInWithPasskey: string;
   username: string;
   usernamePlaceholder: string;
   team: string;
   addTeammate: string;
-  addTeammateHint: string;
   teammateAdded: string;
   fullName: string;
   role: string;
@@ -119,7 +113,6 @@ export type Messages = {
   revokeConfirm: string;
   synced: string;
   enrollmentCode: string;
-  enrollmentCodeHint: string;
   codeIssued: string;
   issueCode: string;
   createOrg: string;
@@ -129,7 +122,6 @@ export type Messages = {
   yourName: string;
   orgLabel: string;
   orgPlaceholder: string;
-  accountHint: string;
   identityRequired: string;
   requests: string;
   who: string;
@@ -150,8 +142,6 @@ export type Messages = {
   saveScenario: string;
   deleteScenario: string;
   sealedNoteHint: string;
-  loadsHint: string;
-  incomingHint: string;
   yardTraffic: string;
   inventory: string;
   sku: string;
@@ -160,7 +150,6 @@ export type Messages = {
   dropoff: string;
   pickup: string;
   emptyInventory: string;
-  podHint: string;
   podSaved: string;
   pickLoad: string;
   liveLocation: string;
@@ -169,7 +158,6 @@ export type Messages = {
   startTrip: string;
   stopTrip: string;
   noLoads: string;
-  noLoadsHint: string;
   messages: string;
   messagesHint: string;
   noMessages: string;
@@ -178,13 +166,11 @@ export type Messages = {
   sending: string;
   lockedMessage: string;
   noDevices: string;
-  thisDevice: string;
   resetKeys: string;
   resetKeysConfirm: string;
   safetyNumber: string;
   keyChanged: string;
   documents: string;
-  documentsHint: string;
   uploading: string;
   toastSent: string;
   toastDocSaved: string;
@@ -198,7 +184,6 @@ export type Messages = {
   currency: string;
   download: string;
   records: string;
-  recordsHint: string;
   allTypes: string;
   exportCsv: string;
   totals: string;
@@ -209,15 +194,11 @@ export type Messages = {
   file: string;
   linkedTo: string;
   toastTrip: string;
-  toastTripStopped: string;
   directoryHint: string;
-  emptyManager: string;
   confirmBytes: string;
   signedSoFar: string;
   nobody: string;
   openPartnerPage: string;
-  bytesLocked: string;
-  bytesLockedBody: string;
   userVerification: string;
   yes: string;
   no: string;
@@ -236,8 +217,6 @@ export type Messages = {
   onFileCount: string;
   pickCounterparty: string;
   noteInOwnWords: string;
-  sealPending: string;
-  sealed: string;
   sealHint: string;
   phoneOnlyTitle: string;
   phoneOnlyBody: string;
@@ -283,7 +262,6 @@ export type Messages = {
   newRequest: string;
   newRequestHint: string;
   newLoad: string;
-  newLoadHint: string;
   loadRef: string;
   origin: string;
   destination: string;
@@ -294,7 +272,6 @@ export type Messages = {
   loadCreated: string;
   noDrivers: string;
   requestedChange: string;
-  requestedChangeHint: string;
   editLoad: string;
   saveChanges: string;
   handoffNote: string;
@@ -304,7 +281,6 @@ export type Messages = {
   lockedMoving: string;
   loadUpdated: string;
   jobTitle: string;
-  jobTitleHint: string;
   edit: string;
   editTeammate: string;
   teammateUpdated: string;
@@ -399,10 +375,8 @@ export type Messages = {
   approvalsColumn: string;
   approvalsOf: string;
   yourRequests: string;
-  yourRequestsHint: string;
   noRequestsYet: string;
   loggedRequest: string;
-  loggedRequestHint: string;
   late: string;
   atWarehouse: string;
   lotStored: string;
@@ -410,6 +384,10 @@ export type Messages = {
   lotOnHold: string;
   receiptAuthentic: string;
   stepText: Record<StepCode, string>;
+  landing: Record<
+    "intro" | "how" | "step1" | "step2" | "step3" | "figureTitle" | "figureDesc" | "figureRequest" | "figureCall" | "figureApprover1" | "figureApprover2" | "figureRelease" | "figureDock",
+    string
+  >;
   publicReceipt: {
     pageTitle: string;
     approved: Record<string, string>;
@@ -442,7 +420,7 @@ export type Messages = {
 
 const en: Messages = {
   brand: "SupplyChek",
-  place: "Verified operations for food and cold-chain logistics",
+  place: "Food and cold-chain logistics",
   sealedNote: "Log a change request",
   flags: "Warning signs",
   onFile: "On file",
@@ -457,17 +435,15 @@ const en: Messages = {
   delayed: "Delayed",
   matches: "Supporting documents attached",
   notGov: "SupplyChek is a private service, not a government agency.",
-  jevNote: "Suggested automatically from the request text.",
-  empty: "Nothing here yet.",
-  dual: "High-risk changes need two different approvers. Each approves with their own passkey.",
+  dual: "High-risk changes need two different people to approve.",
   signIn: "Sign in",
   firstTime: "First time here",
-  firstTimeHint: "Use the enrollment code from your admin to create a passkey on this device.",
+  firstTimeHint: "Get your enrollment code from your admin.",
   firstTimeRequired: "Enter your username, organization and enrollment code.",
   newOrgTab: "New organization",
   newOrgRequired: "Enter the organization name, your name and a username.",
   orgReady: "Your organization is ready",
-  orgReadyBody: "Save this enrollment code. It is shown once. Then create your passkey below.",
+  orgReadyBody: "Save this code. It won't be shown again. Then create your passkey.",
   receiptTitle: "Verification receipt",
   receiptChange: "Bank change for Maple Malt",
   receiptOnFile: "Account on file",
@@ -475,7 +451,6 @@ const en: Messages = {
   receiptApprovals: "Approvals",
   receiptSignature: "Receipt",
   receiptStamp: "Verified",
-  receiptCaption: "Every bank, dock and carrier change is checked against the number on file, then signed by two people before anyone acts on it.",
   signOut: "Sign out",
   createPasskey: "Create passkey",
   supplier: "Supplier",
@@ -495,7 +470,7 @@ const en: Messages = {
   scenarios: "Templates",
   sendToManager: "Send to the logistics desk",
   reviewBytes: "Review the request",
-  passkeyStopped: "The passkey request was cancelled or did not complete.",
+  passkeyStopped: "Passkey not confirmed",
   whoSpoke: "Who you spoke with, and when",
   back: "Back",
   open: "Open",
@@ -506,7 +481,6 @@ const en: Messages = {
   incoming: "Incoming",
   pod: "Proof of delivery",
   partnerCheck: "Partner check",
-  dualControl: "Two approvers",
   print: "Print",
   copy: "Copy",
   copied: "Copied",
@@ -522,14 +496,12 @@ const en: Messages = {
   scheduled: "Scheduled",
   alertCount: (n) => `${n} ${n === 1 ? "alert" : "alerts"}`,
   noAlerts: "No alerts yet.",
-  holdCall: "Complete each step and name who you spoke with to continue.",
-  notApproval: "Proof of delivery only.",
+  holdCall: "Finish every step and write who you spoke with.",
   signInWithPasskey: "Sign in with passkey",
   username: "Username",
   usernamePlaceholder: "First name, lower case",
   team: "Team",
   addTeammate: "Add teammate",
-  addTeammateHint: "They sign in with this username and your organization, then create their passkey.",
   teammateAdded: "Teammate added:",
   fullName: "Name",
   role: "Role",
@@ -537,22 +509,20 @@ const en: Messages = {
   keysReady: "ready",
   noKeys: "not set up",
   passkeys: "Passkeys",
-  noCredentials: "No passkeys on file. They enroll from the sign-in screen.",
+  noCredentials: "No passkeys yet. Issue a code to set one up.",
   revoke: "Revoke",
-  revokeConfirm: "Remove this passkey? They re-enroll from the sign-in screen.",
+  revokeConfirm: "Remove this passkey? It can't be used to sign in again.",
   synced: "synced",
   enrollmentCode: "Enrollment code",
-  enrollmentCodeHint: "From your admin, for first-time setup",
   codeIssued: "Share this code with the user now. It will not be shown again:",
   issueCode: "Issue code",
   createOrg: "Create organization",
-  newOrgHint: "Start a new organization. You become its admin.",
+  newOrgHint: "You'll be the admin.",
   orgName: "Organization name",
   province: "Province",
   yourName: "Your name",
   orgLabel: "Organization",
   orgPlaceholder: "Organization name or ID",
-  accountHint: "Enter your username and organization.",
   identityRequired: "Enter your username and organization first.",
   requests: "Requests",
   who: "Partner",
@@ -568,13 +538,11 @@ const en: Messages = {
   city: "City",
   domain: "Domain",
   numberOnFile: "Number on file",
-  savedScenarios: "Shared with your team. Pick one to fill the form.",
+  savedScenarios: "Shared with your team.",
   scenarioName: "Template name",
   saveScenario: "Save as template",
   deleteScenario: "Delete template",
-  sealedNoteHint: "Describe the change in your own words. Don't paste the email. Once sent, the request is locked; any change restarts approval.",
-  loadsHint: "Docks and seals shown here only change through an approved change request.",
-  incomingHint: "Loads on their way to you. A dock only changes after a change request is fully approved.",
+  sealedNoteHint: "Use your own words. Don't paste the email.",
   yardTraffic: "Yard traffic",
   inventory: "Inventory on hand",
   sku: "SKU",
@@ -582,8 +550,7 @@ const en: Messages = {
   location: "Location",
   dropoff: "Dropoff",
   pickup: "Pickup",
-  emptyInventory: "No inventory lots on file yet.",
-  podHint: "Photos are sealed when uploaded, so any later change would show.",
+  emptyInventory: "No inventory yet.",
   podSaved: "Photo saved.",
   pickLoad: "Pick a load",
   liveLocation: "Live location",
@@ -592,22 +559,19 @@ const en: Messages = {
   startTrip: "Share my location",
   stopTrip: "Stop sharing",
   noLoads: "No loads assigned",
-  noLoadsHint: "Dispatch assigns loads to your username. Nothing is assigned yet.",
   messages: "Messages",
-  messagesHint: "Private to the people on this case. Messages are encrypted on your device, so SupplyChek can't read them.",
+  messagesHint: "Only people on this case can read these.",
   noMessages: "No messages yet.",
   messagePlaceholder: "Write to the people on this case…",
   send: "Send",
   sending: "Sending…",
-  lockedMessage: "This message can't be opened on this device. It was sent before you set up this device, or to a device you used before.",
+  lockedMessage: "Can't open this message here. It was sent before this device was set up, or to another device.",
   noDevices: "Nobody else on this case can receive messages yet. They need to open the case once.",
-  thisDevice: "This device",
   resetKeys: "Set up messaging again on this device",
-  resetKeysConfirm: "Set up secure messaging again on this device? Messages sent before now won't open here.",
+  resetKeysConfirm: "Earlier messages won't open here anymore.",
   safetyNumber: "Safety number",
   keyChanged: "safety number changed",
   documents: "Documents",
-  documentsHint: "Each file is sealed when uploaded. If anyone changes it later, the download is blocked.",
   uploading: "Uploading…",
   toastSent: "Message sent.",
   toastDocSaved: "Document saved.",
@@ -631,7 +595,6 @@ const en: Messages = {
   currency: "Currency",
   download: "Download",
   records: "Records",
-  recordsHint: "Every bill of lading, invoice and receipt in one place. Each file is checked for changes before it downloads.",
   allTypes: "All types",
   exportCsv: "Export CSV",
   totals: "Totals",
@@ -642,26 +605,22 @@ const en: Messages = {
   file: "File",
   linkedTo: "Linked to",
   toastTrip: "Sharing your location for this load.",
-  toastTripStopped: "Stopped sharing position.",
-  directoryHint: "Numbers already on file. Do not use a number that arrives inside a request.",
-  emptyManager: "New change requests from the supplier desk show up here.",
+  directoryHint: "Never use a phone number that came with a request.",
   confirmBytes: "Confirm this request",
   signedSoFar: "Approved so far",
   nobody: "No one yet",
   openPartnerPage: "Open partner page",
-  bytesLocked: "Approved",
-  bytesLockedBody: "Each approver confirmed with their fingerprint, face, or device PIN. The partner page shows who approved and when.",
   userVerification: "Confirmed with fingerprint, face, or PIN",
   yes: "Yes",
   no: "No",
   noPartnerPage: "No partner page yet",
-  noPartnerPageBody: "The partner page appears once everyone required has approved.",
+  noPartnerPageBody: "Waiting for approval.",
   backToBoard: "Back to board",
   noRequestOpen: "No request open",
   pickFromBoard: "Pick one from the logistics desk.",
-  serverDown: "Server not reachable",
-  serverDownBody: "The service is temporarily unavailable. Try again in a moment.",
-  passkeyCreated: "Passkey created for this account.",
+  serverDown: "SupplyChek is unavailable",
+  serverDownBody: "Try again in a moment.",
+  passkeyCreated: "Passkey created.",
   creatingPasskey: "Creating passkey…",
   signingIn: "Signing in…",
   counterpartySearch: "Search partners by name, email domain, or city…",
@@ -669,17 +628,15 @@ const en: Messages = {
   onFileCount: "on file",
   pickCounterparty: "Pick a partner",
   noteInOwnWords: "What did they ask for, and how did they contact you?",
-  sealPending: "not sent yet",
-  sealed: "sent and locked",
-  sealHint: "Once sent, the request is locked. Logistics checks it before anyone approves.",
+  sealHint: "You can't edit a request after sending it.",
   phoneOnlyTitle: "Confirm by phone",
-  phoneOnlyBody: "This request never goes out by email. Confirm by calling the number on file:",
+  phoneOnlyBody: "Call the number on file, not one from the message:",
   submitted: "Sent to logistics",
-  emptyDirectory: "No counterparties on file yet",
-  emptyDirectorySupplier: "Ask logistics staff to add counterparties in the Directory tab.",
-  emptyDirectoryManager: "Add the companies you deal with, using the phone number you already trust.",
+  emptyDirectory: "No partners yet",
+  emptyDirectorySupplier: "Ask logistics to add one.",
+  emptyDirectoryManager: "Add a company, using a phone number you already trust.",
   addContact: "Add partner",
-  addContactHint: "Use details you already hold, never ones from an incoming message.",
+  addContactHint: "Use details you already have, never ones from an incoming message.",
   contactName: "Contact name",
   bankOnFileOptional: "Bank on file (optional)",
   institution: "Institution",
@@ -689,14 +646,14 @@ const en: Messages = {
   checkingHash: "Checking…",
   hashVerified: "Unchanged since sent",
   hashMismatch: "Changed after it was sent",
-  hashMismatchBody: "This request was changed after it was sent. Don't approve it. Ask the sender to submit it again.",
+  hashMismatchBody: "Don't approve it. Ask the sender to submit it again.",
   canonicalPayload: "What's changing",
   approvalProgress: (done, needed) => `${done} of ${needed} ${needed === 1 ? "approval" : "approvals"}`,
-  ceremonyHint: "Your passkey approves exactly what is shown here. If anything changes afterwards, this approval no longer counts.",
-  jevTitle: "Suggested categories",
+  ceremonyHint: "You are approving exactly what is shown here. Any later change cancels your approval.",
+  jevTitle: "Suggested automatically",
   waitingPasskey: "Waiting for passkey…",
   approvalRecorded: "Approval recorded",
-  secondSignerNeeded: "A different logistics approver must sign next.",
+  secondSignerNeeded: "A different logistics approver must approve next.",
   revokeCase: "Revoke case",
   revokeCaseConfirm: "Revoke this case? Its partner receipt stops working.",
   cancel: "Cancel",
@@ -706,17 +663,16 @@ const en: Messages = {
   nextStep: "Next step",
   reportDelay: "Report a delay",
   delivered: "Delivered",
-  deliveredBody: "Hand the paperwork to receiving. Nothing else is needed from you for this load.",
+  deliveredBody: "Hand the paperwork to receiving.",
   trailerPlate: "Trailer and plate",
   sharingPosition: "Sharing",
   yourLoads: "Your loads",
   showAllLoads: "Show all",
   correctStatus: "Correct the status",
-  tripHint: "Uses this phone's GPS. Keep this page open while you drive so logistics and the receiver can see where the load is.",
+  tripHint: "Keep this page open while you drive. Logistics and the receiver can see where the load is.",
   newRequest: "New request",
-  newRequestHint: "Log a request a partner made, in your own words. A different logistics approver must approve it.",
+  newRequestHint: "You can't approve a request you log yourself.",
   newLoad: "New load",
-  newLoadHint: "The assigned driver sees it on their next refresh and gets an alert.",
   loadRef: "Load reference",
   origin: "Origin",
   destination: "Destination",
@@ -725,9 +681,8 @@ const en: Messages = {
   unassigned: "Unassigned",
   createLoad: "Create load",
   loadCreated: "Load created",
-  noDrivers: "No drivers on the team yet. Add one in the Team tab.",
+  noDrivers: "No drivers yet. Add one in the Team tab.",
   requestedChange: "Requested change",
-  requestedChangeHint: "Type what the partner asked for. Approvers see it side by side with what is on file.",
   editLoad: "Edit or hand off",
   saveChanges: "Save changes",
   handoffNote: "Handoff location (optional)",
@@ -737,7 +692,6 @@ const en: Messages = {
   lockedMoving: "Dock, destination, and seal are locked while the load is moving. Open a request to change them.",
   loadUpdated: "Load updated",
   jobTitle: "Job title",
-  jobTitleHint: "Pick a suggestion or type your own.",
   edit: "Edit",
   editTeammate: "Edit teammate",
   teammateUpdated: "Teammate updated",
@@ -756,11 +710,11 @@ const en: Messages = {
   breakOwedBody: "8 hours of driving reached. Stop for 30 minutes in a row before driving again.",
   breakLeft: "Break time left",
   overLimit: "Over the limit by",
-  hosRule: "Rule: a 30-minute break after 8 hours of driving.",
+  hosRule: "Take a 30-minute break after 8 hours of driving.",
   dutyLog: "Duty log",
   dutyLogToday: "Today's duty log",
-  dutyLogHint: "Each entry is timed automatically and can't be edited or back-dated. To fix a mistake, add a note; the original entry stays.",
-  chainIntact: "Log verified, no entry altered",
+  dutyLogHint: "Entries can't be edited. To fix a mistake, add a note.",
+  chainIntact: "No entries altered",
   chainBroken: "Log altered at entry",
   addNote: "Add note",
   notePlaceholder: "What happened, e.g. forgot to switch to on duty at 14:10",
@@ -796,17 +750,17 @@ const en: Messages = {
   eventCustody: "Custody",
   sealOk: "Seal checked",
   sealBad: "Seal exception",
-  trailHint: "Solid line: where the truck actually went. Dashed: the planned route.",
+  trailHint: "Solid: actual route. Dashed: planned route.",
   referenceCode: "Reference code",
-  referenceHint: "Read this code to the other approver or the partner to confirm you're looking at the same request.",
+  referenceHint: "Compare it with the other approver or the partner by phone.",
   technicalDetails: "Technical details",
   fullFingerprint: "Full fingerprint of the request (SHA-256)",
   currentValue: "On file now",
   newValue: "Requested",
   unchanged: "unchanged",
   youApproved: "You approved this request",
-  youApprovedBody: "A different approver needs to approve it next. You'll get an alert when it's done.",
-  callRecordLocked: "The call record is locked because this request has an approval.",
+  youApprovedBody: "Waiting for a different approver.",
+  callRecordLocked: "Locked. This request already has an approval.",
   calledBy: "Call record",
   mailReminder: "A genuine-looking email doesn't prove a request is real. Confirm by calling the number on file.",
   notDelivered: "Can't read new messages yet (hasn't opened this case)",
@@ -847,16 +801,14 @@ const en: Messages = {
   openInMaps: "Open in Maps",
   noPosition: "No location shared yet",
   showOnMap: "Show on map",
-  noTemplates: "No templates yet. Fill in a request below, name it, and save it to reuse later.",
+  noTemplates: "No templates yet.",
   notUsed: "not used in this role",
   received: "Received",
   approvalsColumn: "Approvals",
   approvalsOf: "{done} of {needed}",
   yourRequests: "Your requests",
-  yourRequestsHint: "Everything you've sent to logistics, and where each one stands.",
-  noRequestsYet: "You haven't sent any requests yet.",
-  loggedRequest: "The request as logged",
-  loggedRequestHint: "What the partner asked for, in the words of the person who logged it.",
+  noRequestsYet: "No requests yet.",
+  loggedRequest: "Request as logged",
   late: "Late",
   atWarehouse: "At a warehouse",
   lotStored: "Stored",
@@ -868,7 +820,7 @@ const en: Messages = {
     "bank_change.find_number": "Find the supplier or customer phone number in your own directory or last paid invoice, not in this message.",
     "bank_change.call": "Call that number and ask for accounts payable or the manager who handles banking.",
     "bank_change.read_back": "Read back only the digits you already have on file and ask whether any change was requested.",
-    "bank_change.secure_update": "If they confirm a change, have them send updated details through your normal secure channel and require a second manager sign-off before saving.",
+    "bank_change.secure_update": "If they confirm the change, get the new details through your usual secure channel. Have a second manager sign off before you save them.",
     "destination_change.hold_driver": "Do not tell the driver to divert yet.",
     "destination_change.call": "Call the shipper or receiver using the number in your TMS or partner list, not in the email.",
     "destination_change.confirm_dock": "Confirm dock, yard gate, and appointment with whoever runs receiving.",
@@ -877,12 +829,12 @@ const en: Messages = {
     "credential_request.no_links": "Do not click links or open attachments from this message.",
     "credential_request.call": "Call your IT help desk or the partner manager using the number already on file.",
     "credential_request.ask_sent": "Ask whether they sent any access request today.",
-    "credential_request.normal_process": "If access is needed, create it through your normal identity process with a second approver when policy requires.",
+    "credential_request.normal_process": "If they need access, set it up the usual way, with a second approver if your policy requires one.",
     "credential_request.log": "Log what you verified and who approved it.",
     "new_carrier.hold_load": "Do not assign the load until the carrier is verified.",
     "new_carrier.call": "Call your regular broker or the customer contact on file.",
     "new_carrier.check_records": "Check insurance, authority, and past loads in your own records.",
-    "new_carrier.onboard": "If you must use a new carrier, complete your onboarding checklist and get dual approval.",
+    "new_carrier.onboard": "If you must use a new carrier, finish your onboarding checklist and get two approvals.",
     "new_carrier.tell_driver": "Tell the driver only after dispatch confirms in your system.",
     "ot_remote.no_install": "Do not install software or open firewall rules from this message.",
     "ot_remote.call": "Call the vendor or internal maintenance lead using the number on your asset list or last work order.",
@@ -897,7 +849,7 @@ const en: Messages = {
     "truck_status_update.check_tracker": "Check your TMS or tracker first.",
     "truck_status_update.call": "Call the driver or carrier dispatch on the number already on file.",
     "truck_status_update.confirm_load": "Confirm location, seal, and temperature if the load is refrigerated.",
-    "truck_status_update.update_board": "Update your board only after verbal confirmation on your known line.",
+    "truck_status_update.update_board": "Update your board only after someone confirms on a number you know.",
     "truck_status_update.keep_email": "Keep the email as a record but do not treat it as authorization.",
     "schedule_only.compare": "Compare the request to your existing appointment in the system.",
     "schedule_only.call": "Call receiving or the carrier on the number already on file.",
@@ -907,7 +859,7 @@ const en: Messages = {
     "bol_pod_alter.hold_documents": "Do not accept altered documents until verified.",
     "bol_pod_alter.call": "Call the shipper and receiver using numbers on the original BOL or your directory.",
     "bol_pod_alter.compare": "Compare seal, piece count, and temperature readings with driver notes.",
-    "bol_pod_alter.reissue": "If a correction is legitimate, have the partner reissue through your document portal or fax on file.",
+    "bol_pod_alter.reissue": "If the correction is legitimate, have the partner reissue it through your document portal or the fax number on file.",
     "bol_pod_alter.attach": "Scan and attach the verified version to the load file.",
     "seed.bank_call": "Call the number already on file. Do not use a number written in the message.",
     "seed.bank_read_back": "Read back the institution, transit, and account. Ask them to confirm the old account ending.",
@@ -928,6 +880,21 @@ const en: Messages = {
     "seed.schedule_check": "Check the appointment against the dock calendar.",
     "seed.bol_call": "Call the receiver on file before accepting a changed seal or bill.",
     "seed.call_on_file": "Call the number already on file.",
+  },
+  landing: {
+    intro: "Check bank, dock and carrier changes before the load moves.",
+    how: "How it works",
+    step1: "1. Log the change request.",
+    step2: "2. Call the number already on file.",
+    step3: "3. Two different people approve with a passkey.",
+    figureTitle: "Two approvals before the dock changes",
+    figureDesc: "Request, call, then two approvers. The dock changes only when both approve.",
+    figureRequest: "Request",
+    figureCall: "Call",
+    figureApprover1: "Approver 1",
+    figureApprover2: "Approver 2",
+    figureRelease: "Approved",
+    figureDock: "Dock",
   },
   publicReceipt: {
     pageTitle: "SupplyChek verification receipt",
@@ -951,7 +918,7 @@ const en: Messages = {
     codeHint: "Read this code to your contact. It should match theirs.",
     confirmedByPhone: "Confirmed by phone",
     approvedBy: "Approved by {org}",
-    noPasskey: "Not confirmed with fingerprint, face or PIN",
+    noPasskey: "No passkey",
     passkey: "Passkey",
     issued: "Issued {date}",
     receiptId: "Receipt ID",
@@ -960,7 +927,7 @@ const en: Messages = {
     loading: "Loading receipt…",
     notFoundPageTitle: "SupplyChek: receipt not found",
     notFound: "Receipt not found",
-    notFoundBody: "This verification link is invalid, revoked, or has expired. Ask the sender for a current receipt link.",
+    notFoundBody: "This link is wrong, expired or revoked. Ask the sender for a new one.",
     figureLink: "Verification link",
     figureToken: "Token",
     figureIssued: "Issued receipts",
@@ -978,7 +945,7 @@ const en: Messages = {
 // `fr-review` marks French that a fluent speaker has not checked yet. Delete the mark once they have.
 const fr: Messages = {
   brand: "SupplyChek",
-  place: "Opérations vérifiées pour la logistique alimentaire et la chaîne du froid",
+  place: "Logistique alimentaire et chaîne du froid", // fr-review
   sealedNote: "Consigner une demande de changement",
   flags: "Signaux d’alerte",
   onFile: "Au dossier", // fr-review
@@ -993,17 +960,15 @@ const fr: Messages = {
   delayed: "En retard",
   matches: "Pièces justificatives jointes", // fr-review
   notGov: "SupplyChek est un service privé, pas un organisme gouvernemental.", // fr-review
-  jevNote: "Suggérées automatiquement d’après la demande.",
-  empty: "Rien ici pour le moment.",
-  dual: "Les changements à risque exigent deux approbateurs différents, chacun avec sa propre clé d’accès.",
+  dual: "Les changements à risque doivent être approuvés par deux personnes différentes.", // fr-review
   signIn: "Connexion",
   firstTime: "Première connexion",
-  firstTimeHint: "Utilisez le code d’inscription de votre admin pour créer une clé d’accès sur cet appareil.",
+  firstTimeHint: "Demandez votre code d’inscription à votre admin.", // fr-review
   firstTimeRequired: "Entrez votre nom d’utilisateur, votre organisation et votre code d’inscription.",
   newOrgTab: "Nouvelle organisation",
   newOrgRequired: "Entrez le nom de l’organisation, votre nom et un nom d’utilisateur.",
   orgReady: "Votre organisation est prête",
-  orgReadyBody: "Conservez ce code d’inscription. Il n’est affiché qu’une fois. Créez ensuite votre clé d’accès ci-dessous.",
+  orgReadyBody: "Conservez ce code. Il ne sera plus affiché. Créez ensuite votre clé d’accès.", // fr-review
   receiptTitle: "Reçu de vérification", // fr-review
   receiptChange: "Changement bancaire pour Maple Malt",
   receiptOnFile: "Compte au dossier",
@@ -1011,7 +976,6 @@ const fr: Messages = {
   receiptApprovals: "Approbations",
   receiptSignature: "Reçu",
   receiptStamp: "Vérifié",
-  receiptCaption: "Chaque changement bancaire, de quai ou de transporteur est vérifié auprès du numéro au dossier, puis signé par deux personnes avant toute action.",
   signOut: "Déconnexion",
   createPasskey: "Créer une clé d’accès",
   supplier: "Fournisseur", // fr-review
@@ -1031,7 +995,7 @@ const fr: Messages = {
   scenarios: "Modèles",
   sendToManager: "Envoyer au bureau de la logistique",
   reviewBytes: "Examiner la demande",
-  passkeyStopped: "La demande de clé d’accès a été annulée ou n’a pas abouti.",
+  passkeyStopped: "Clé d’accès non confirmée", // fr-review
   whoSpoke: "Avec qui vous avez parlé, et quand",
   back: "Retour",
   open: "Ouvrir",
@@ -1042,7 +1006,6 @@ const fr: Messages = {
   incoming: "En arrivée",
   pod: "Preuve de livraison",
   partnerCheck: "Vérification partenaire",
-  dualControl: "Deux approbateurs",
   print: "Imprimer", // fr-review
   copy: "Copier",
   copied: "Copié",
@@ -1059,14 +1022,12 @@ const fr: Messages = {
   // French counts zero as singular.
   alertCount: (n) => `${n} ${n < 2 ? "alerte" : "alertes"}`,
   noAlerts: "Aucune alerte pour l’instant.",
-  holdCall: "Terminez chaque étape et indiquez à qui vous avez parlé pour continuer.",
-  notApproval: "Preuve de livraison uniquement.",
+  holdCall: "Terminez chaque étape et inscrivez à qui vous avez parlé.", // fr-review
   signInWithPasskey: "Connexion avec clé d’accès",
   username: "Nom d’utilisateur",
   usernamePlaceholder: "Prénom, en minuscules",
   team: "Équipe",
   addTeammate: "Ajouter un collègue",
-  addTeammateHint: "Cette personne se connecte avec ce nom d’utilisateur et votre organisation, puis crée sa clé d’accès.",
   teammateAdded: "Collègue ajouté :",
   fullName: "Nom",
   role: "Rôle",
@@ -1074,22 +1035,20 @@ const fr: Messages = {
   keysReady: "activée",
   noKeys: "non activée",
   passkeys: "Clés d’accès",
-  noCredentials: "Aucune clé au dossier. Inscription depuis l’écran de connexion.",
+  noCredentials: "Aucune clé d’accès. Émettez un code pour en créer une.", // fr-review
   revoke: "Révoquer",
-  revokeConfirm: "Retirer cette clé ? Réinscription depuis l’écran de connexion.",
+  revokeConfirm: "Retirer cette clé d’accès? Elle ne permettra plus de se connecter.", // fr-review
   synced: "synchronisée",
   enrollmentCode: "Code d’inscription",
-  enrollmentCodeHint: "Fourni par votre admin, pour la première configuration",
   codeIssued: "Transmettez ce code à l’utilisateur maintenant. Il ne sera plus affiché :",
   issueCode: "Émettre un code",
   createOrg: "Créer une organisation",
-  newOrgHint: "Démarrez une nouvelle organisation. Vous en devenez l’admin.",
+  newOrgHint: "Vous en serez l’admin.", // fr-review
   orgName: "Nom de l’organisation",
   province: "Province",
   yourName: "Votre nom",
   orgLabel: "Organisation", // fr-review
   orgPlaceholder: "Nom ou identifiant de l’organisation",
-  accountHint: "Saisissez votre nom d’utilisateur et votre organisation.",
   identityRequired: "Saisissez d’abord votre nom d’utilisateur et votre organisation.",
   requests: "Demandes",
   who: "Partenaire", // fr-review
@@ -1105,13 +1064,11 @@ const fr: Messages = {
   city: "Ville",
   domain: "Domaine",
   numberOnFile: "Numéro au dossier",
-  savedScenarios: "Partagés avec votre équipe. Choisissez-en un pour remplir le formulaire.",
+  savedScenarios: "Partagés avec votre équipe.", // fr-review
   scenarioName: "Nom du modèle",
   saveScenario: "Enregistrer comme modèle",
   deleteScenario: "Supprimer le modèle",
-  sealedNoteHint: "Décrivez le changement dans vos mots. Ne collez pas le courriel. Une fois envoyée, la demande est verrouillée; toute modification relance l’approbation.",
-  loadsHint: "Les quais et scellés affichés ici ne changent que par une demande de changement approuvée.",
-  incomingHint: "Les chargements en route vers vous. Un quai ne change qu’après l’approbation complète d’une demande de changement.",
+  sealedNoteHint: "Utilisez vos propres mots. Ne collez pas le courriel.", // fr-review
   yardTraffic: "Circulation à la cour",
   inventory: "Inventaire sur place",
   sku: "UGS",
@@ -1119,8 +1076,7 @@ const fr: Messages = {
   location: "Emplacement",
   dropoff: "Livraison",
   pickup: "Ramassage",
-  emptyInventory: "Aucun lot d’inventaire au dossier pour l’instant.",
-  podHint: "Les photos sont scellées au téléversement; toute modification ultérieure serait visible.",
+  emptyInventory: "Aucun inventaire pour l’instant.", // fr-review
   podSaved: "Photo enregistrée.",
   pickLoad: "Choisir un chargement",
   liveLocation: "Position en direct",
@@ -1129,22 +1085,19 @@ const fr: Messages = {
   startTrip: "Partager ma position",
   stopTrip: "Arrêter le partage",
   noLoads: "Aucun chargement assigné",
-  noLoadsHint: "La répartition assigne les chargements à votre nom d’utilisateur. Rien n’est assigné pour l’instant.",
   messages: "Messages",
-  messagesHint: "Réservé aux personnes de ce dossier. Les messages sont chiffrés sur votre appareil; SupplyChek ne peut pas les lire.",
+  messagesHint: "Seules les personnes de ce dossier peuvent lire ces messages.", // fr-review
   noMessages: "Aucun message pour l’instant.",
   messagePlaceholder: "Écrivez aux personnes de ce dossier…",
   send: "Envoyer",
   sending: "Envoi…",
-  lockedMessage: "Ce message ne peut pas être ouvert sur cet appareil. Il a été envoyé avant la configuration de cet appareil, ou vers un appareil utilisé auparavant.",
+  lockedMessage: "Impossible d’ouvrir ce message ici. Il a été envoyé avant la configuration de cet appareil, ou vers un autre appareil.", // fr-review
   noDevices: "Personne d’autre dans ce dossier ne peut encore recevoir de messages. Chaque personne doit ouvrir le dossier une fois.",
-  thisDevice: "Cet appareil",
   resetKeys: "Reconfigurer la messagerie sur cet appareil",
-  resetKeysConfirm: "Reconfigurer la messagerie sécurisée sur cet appareil? Les messages envoyés avant maintenant ne s’ouvriront plus ici.",
+  resetKeysConfirm: "Les messages précédents ne s’ouvriront plus ici.", // fr-review
   safetyNumber: "Numéro de sécurité",
   keyChanged: "numéro de sécurité modifié",
   documents: "Documents",
-  documentsHint: "Chaque fichier est scellé au téléversement. S’il est modifié par la suite, le téléchargement est bloqué.",
   uploading: "Téléversement…",
   toastSent: "Message envoyé.",
   toastDocSaved: "Document enregistré.",
@@ -1168,7 +1121,6 @@ const fr: Messages = {
   currency: "Devise",
   download: "Télécharger",
   records: "Registres",
-  recordsHint: "Tous les connaissements, factures et reçus au même endroit. Chaque fichier est vérifié avant son téléchargement.",
   allTypes: "Tous les types",
   exportCsv: "Exporter CSV",
   totals: "Totaux",
@@ -1179,27 +1131,22 @@ const fr: Messages = {
   file: "Fichier",
   linkedTo: "Lié à",
   toastTrip: "Votre position est partagée pour ce chargement.",
-  toastTripStopped: "Partage de position arrêté.",
-  emptyManager: "Les nouvelles demandes de changement du poste fournisseur s’affichent ici.",
-  directoryHint:
-    "Numéros déjà au dossier. N’utilisez pas un numéro qui arrive dans une demande.",
+  directoryHint: "N’utilisez jamais un numéro de téléphone reçu avec une demande.", // fr-review
   confirmBytes: "Confirmer cette demande",
   signedSoFar: "Approuvé jusqu’ici par",
   nobody: "Personne pour l’instant",
   openPartnerPage: "Ouvrir la page partenaire",
-  bytesLocked: "Approuvé",
-  bytesLockedBody: "Chaque approbateur a confirmé avec son empreinte, son visage ou le NIP de son appareil. La page partenaire indique qui a approuvé et quand.",
   userVerification: "Confirmé par empreinte, visage ou NIP",
   yes: "Oui", // fr-review
   no: "Non", // fr-review
   noPartnerPage: "Pas encore de page partenaire",
-  noPartnerPageBody: "La page partenaire apparaît une fois que toutes les personnes requises ont approuvé.",
+  noPartnerPageBody: "En attente d’approbation.", // fr-review
   backToBoard: "Retour au tableau",
   noRequestOpen: "Aucune demande ouverte",
   pickFromBoard: "Choisissez-en une au bureau de la logistique.",
-  serverDown: "Serveur injoignable",
-  serverDownBody: "Le service est temporairement indisponible. Réessayez dans un instant.",
-  passkeyCreated: "Clé d’accès créée pour ce compte.",
+  serverDown: "SupplyChek n’est pas disponible", // fr-review
+  serverDownBody: "Réessayez dans un instant.", // fr-review
+  passkeyCreated: "Clé d’accès créée.", // fr-review
   creatingPasskey: "Création de la clé d’accès…",
   signingIn: "Connexion…",
   counterpartySearch: "Chercher un partenaire par nom, domaine courriel ou ville…",
@@ -1207,15 +1154,13 @@ const fr: Messages = {
   onFileCount: "au dossier",
   pickCounterparty: "Choisir un partenaire",
   noteInOwnWords: "Qu’ont-ils demandé, et comment vous ont-ils joint?",
-  sealPending: "pas encore envoyée",
-  sealed: "envoyée et verrouillée",
-  sealHint: "Une fois envoyée, la demande est verrouillée. La logistique la vérifie avant toute approbation.",
+  sealHint: "Une demande envoyée ne peut plus être modifiée.", // fr-review
   phoneOnlyTitle: "Confirmez par téléphone",
-  phoneOnlyBody: "Cette demande ne passe jamais par courriel. Confirmez en appelant le numéro au dossier :",
+  phoneOnlyBody: "Appelez le numéro au dossier, pas celui du message :", // fr-review
   submitted: "Envoyé à la logistique",
-  emptyDirectory: "Aucun partenaire au dossier",
-  emptyDirectorySupplier: "Demandez à la logistique d’ajouter des partenaires dans l’onglet Répertoire.",
-  emptyDirectoryManager: "Ajoutez les entreprises avec qui vous travaillez, avec le numéro que vous connaissez déjà.",
+  emptyDirectory: "Aucun partenaire pour l’instant", // fr-review
+  emptyDirectorySupplier: "Demandez à la logistique d’en ajouter un.", // fr-review
+  emptyDirectoryManager: "Ajoutez une entreprise, avec un numéro auquel vous faites déjà confiance.", // fr-review
   addContact: "Ajouter un partenaire",
   addContactHint: "Utilisez les coordonnées que vous avez déjà, jamais celles d’un message reçu.",
   contactName: "Nom du contact",
@@ -1227,15 +1172,15 @@ const fr: Messages = {
   checkingHash: "Vérification…",
   hashVerified: "Inchangée depuis l’envoi",
   hashMismatch: "Modifiée après l’envoi",
-  hashMismatchBody: "Cette demande a été modifiée après l’envoi. Ne l’approuvez pas. Demandez à l’expéditeur de la soumettre de nouveau.",
+  hashMismatchBody: "Ne l’approuvez pas. Demandez à l’expéditeur de la soumettre de nouveau.", // fr-review
   canonicalPayload: "Ce qui change",
   // French counts zero as singular.
   approvalProgress: (done, needed) => `${done} ${done < 2 ? "approbation" : "approbations"} sur ${needed}`, // fr-review
-  ceremonyHint: "Votre clé d’accès approuve exactement ce qui est affiché ici. Si quoi que ce soit change ensuite, cette approbation ne compte plus.",
-  jevTitle: "Catégories suggérées",
+  ceremonyHint: "Vous approuvez exactement ce qui est affiché ici. Toute modification ultérieure annule votre approbation.", // fr-review
+  jevTitle: "Suggestions automatiques", // fr-review
   waitingPasskey: "En attente de la clé d’accès…",
   approvalRecorded: "Approbation enregistrée",
-  secondSignerNeeded: "Un autre approbateur logistique doit signer ensuite.",
+  secondSignerNeeded: "Un autre approbateur de la logistique doit maintenant approuver.", // fr-review
   revokeCase: "Révoquer le dossier",
   revokeCaseConfirm: "Révoquer ce dossier? Son reçu partenaire cessera de fonctionner.",
   cancel: "Annuler",
@@ -1245,17 +1190,16 @@ const fr: Messages = {
   nextStep: "Prochaine étape",
   reportDelay: "Signaler un retard",
   delivered: "Livré",
-  deliveredBody: "Remettez les documents à la réception. Rien d’autre n’est requis pour ce chargement.",
+  deliveredBody: "Remettez les documents à la réception.", // fr-review
   trailerPlate: "Remorque et plaque",
   sharingPosition: "Partagée",
   yourLoads: "Vos chargements",
   showAllLoads: "Tout afficher",
   correctStatus: "Corriger le statut",
-  tripHint: "Utilise le GPS de ce téléphone. Gardez cette page ouverte pendant le trajet pour que la logistique et le réceptionnaire voient où se trouve le chargement.",
+  tripHint: "Gardez cette page ouverte pendant le trajet. La logistique et la réception voient où se trouve le chargement.", // fr-review
   newRequest: "Nouvelle demande",
-  newRequestHint: "Consignez dans vos mots une demande faite par un partenaire. Un autre approbateur logistique doit l’approuver.",
+  newRequestHint: "Vous ne pouvez pas approuver une demande que vous consignez vous-même.", // fr-review
   newLoad: "Nouveau chargement",
-  newLoadHint: "Le chauffeur assigné le voit à la prochaine actualisation et reçoit une alerte.",
   loadRef: "Référence du chargement",
   origin: "Origine",
   destination: "Destination", // fr-review
@@ -1264,9 +1208,8 @@ const fr: Messages = {
   unassigned: "Non assigné",
   createLoad: "Créer le chargement",
   loadCreated: "Chargement créé",
-  noDrivers: "Aucun chauffeur dans l’équipe. Ajoutez-en un dans l’onglet Équipe.",
+  noDrivers: "Aucun chauffeur pour l’instant. Ajoutez-en un dans l’onglet Équipe.", // fr-review
   requestedChange: "Changement demandé", // fr-review
-  requestedChangeHint: "Saisissez ce que le partenaire a demandé. Les approbateurs le voient à côté de ce qui est au dossier.",
   editLoad: "Modifier ou transférer",
   saveChanges: "Enregistrer",
   handoffNote: "Lieu du transfert (facultatif)",
@@ -1276,7 +1219,6 @@ const fr: Messages = {
   lockedMoving: "Le quai, la destination et le scellé sont verrouillés pendant le trajet. Ouvrez une demande pour les modifier.",
   loadUpdated: "Chargement mis à jour",
   jobTitle: "Poste",
-  jobTitleHint: "Choisissez une suggestion ou saisissez la vôtre.",
   edit: "Modifier",
   editTeammate: "Modifier le coéquipier",
   teammateUpdated: "Coéquipier mis à jour",
@@ -1295,11 +1237,11 @@ const fr: Messages = {
   breakOwedBody: "8 heures de conduite atteintes. Arrêtez-vous 30 minutes consécutives avant de reprendre la route.",
   breakLeft: "Pause restante",
   overLimit: "Dépassement de",
-  hosRule: "Règle : une pause de 30 minutes après 8 heures de conduite.",
+  hosRule: "Prenez une pause de 30 minutes après 8 heures de conduite.", // fr-review
   dutyLog: "Registre de service",
   dutyLogToday: "Registre de service du jour",
-  dutyLogHint: "Chaque entrée est horodatée automatiquement et ne peut être ni modifiée ni antidatée. Pour corriger une erreur, ajoutez une note; l’entrée d’origine reste.",
-  chainIntact: "Registre vérifié, aucune entrée modifiée",
+  dutyLogHint: "Les entrées ne peuvent pas être modifiées. Pour corriger une erreur, ajoutez une note.", // fr-review
+  chainIntact: "Aucune entrée modifiée", // fr-review
   chainBroken: "Registre modifié à l’entrée",
   addNote: "Ajouter une note",
   notePlaceholder: "Ce qui s’est passé, p. ex. oublié de passer en service à 14 h 10",
@@ -1335,17 +1277,17 @@ const fr: Messages = {
   eventCustody: "Possession",
   sealOk: "Scellé vérifié",
   sealBad: "Anomalie de scellé",
-  trailHint: "Ligne pleine : le trajet réel du camion. Pointillés : l’itinéraire prévu.",
+  trailHint: "Ligne pleine : trajet réel. Pointillés : itinéraire prévu.", // fr-review
   referenceCode: "Code de référence", // fr-review
-  referenceHint: "Lisez ce code à l’autre approbateur ou au partenaire pour confirmer qu’il s’agit de la même demande.",
+  referenceHint: "Comparez-le par téléphone avec l’autre approbateur ou le partenaire.", // fr-review
   technicalDetails: "Détails techniques", // fr-review
   fullFingerprint: "Empreinte complète de la demande (SHA-256)", // fr-review
   currentValue: "Au dossier",
   newValue: "Demandé",
   unchanged: "inchangé",
   youApproved: "Vous avez approuvé cette demande",
-  youApprovedBody: "Un autre approbateur doit maintenant l’approuver. Vous recevrez une alerte une fois terminé.",
-  callRecordLocked: "Le compte rendu d’appel est verrouillé, car cette demande a déjà une approbation.",
+  youApprovedBody: "En attente d’un autre approbateur.", // fr-review
+  callRecordLocked: "Verrouillé. Cette demande a déjà une approbation.", // fr-review
   calledBy: "Compte rendu d’appel",
   mailReminder: "Un courriel d’apparence authentique ne prouve pas qu’une demande est réelle. Confirmez en appelant le numéro au dossier.",
   notDelivered: "Ne peut pas encore lire les nouveaux messages (n’a pas ouvert ce dossier)",
@@ -1386,16 +1328,14 @@ const fr: Messages = {
   openInMaps: "Ouvrir dans Maps",
   noPosition: "Aucune position partagée",
   showOnMap: "Voir sur la carte",
-  noTemplates: "Aucun modèle pour l’instant. Remplissez une demande, nommez-la et enregistrez-la pour la réutiliser.",
+  noTemplates: "Aucun modèle pour l’instant.", // fr-review
   notUsed: "non utilisée pour ce rôle",
   received: "Reçue",
   approvalsColumn: "Approbations",
   approvalsOf: "{done} sur {needed}",
   yourRequests: "Vos demandes",
-  yourRequestsHint: "Tout ce que vous avez envoyé à la logistique, et où en est chaque demande.",
-  noRequestsYet: "Vous n’avez encore envoyé aucune demande.",
-  loggedRequest: "La demande telle que consignée",
-  loggedRequestHint: "Ce que le partenaire a demandé, dans les mots de la personne qui l’a consignée.",
+  noRequestsYet: "Aucune demande pour l’instant.", // fr-review
+  loggedRequest: "Demande telle que consignée", // fr-review
   late: "En retard",
   atWarehouse: "À un entrepôt",
   lotStored: "Entreposé",
@@ -1407,7 +1347,7 @@ const fr: Messages = {
     "bank_change.find_number": "Trouvez le numéro de téléphone du fournisseur ou du client dans votre propre répertoire ou sur la dernière facture payée, pas dans ce message.", // fr-review
     "bank_change.call": "Appelez ce numéro et demandez les comptes fournisseurs ou le gestionnaire responsable des opérations bancaires.", // fr-review
     "bank_change.read_back": "Relisez seulement les chiffres que vous avez déjà au dossier et demandez si un changement a été demandé.", // fr-review
-    "bank_change.secure_update": "Si le changement est confirmé, faites envoyer les nouvelles coordonnées par votre canal sécurisé habituel et exigez l’approbation d’un deuxième gestionnaire avant d’enregistrer.", // fr-review
+    "bank_change.secure_update": "Si le changement est confirmé, obtenez les nouvelles coordonnées par votre canal sécurisé habituel. Faites approuver par un deuxième gestionnaire avant de les enregistrer.", // fr-review
     "destination_change.hold_driver": "Ne dites pas encore au chauffeur de changer de route.", // fr-review
     "destination_change.call": "Appelez l’expéditeur ou le destinataire au numéro inscrit dans votre TMS ou votre liste de partenaires, pas à celui du courriel.", // fr-review
     "destination_change.confirm_dock": "Confirmez le quai, l’entrée de la cour et le rendez-vous avec la personne responsable de la réception.", // fr-review
@@ -1416,12 +1356,12 @@ const fr: Messages = {
     "credential_request.no_links": "Ne cliquez sur aucun lien et n’ouvrez aucune pièce jointe de ce message.", // fr-review
     "credential_request.call": "Appelez votre soutien informatique ou le responsable du partenaire au numéro déjà au dossier.", // fr-review
     "credential_request.ask_sent": "Demandez si une demande d’accès a été envoyée de leur part aujourd’hui.", // fr-review
-    "credential_request.normal_process": "Si l’accès est nécessaire, créez-le par votre processus habituel de gestion des identités, avec un deuxième approbateur lorsque la politique l’exige.", // fr-review
+    "credential_request.normal_process": "Si l’accès est nécessaire, créez-le de la façon habituelle, avec un deuxième approbateur si votre politique l’exige.", // fr-review
     "credential_request.log": "Consignez ce que vous avez vérifié et qui l’a approuvé.", // fr-review
     "new_carrier.hold_load": "N’attribuez pas le chargement tant que le transporteur n’est pas vérifié.", // fr-review
     "new_carrier.call": "Appelez votre courtier habituel ou le contact du client au dossier.", // fr-review
     "new_carrier.check_records": "Vérifiez l’assurance, les permis d’exploitation et les chargements antérieurs dans vos propres dossiers.", // fr-review
-    "new_carrier.onboard": "Si vous devez utiliser un nouveau transporteur, remplissez votre liste de vérification d’intégration et obtenez une double approbation.", // fr-review
+    "new_carrier.onboard": "Si vous devez utiliser un nouveau transporteur, remplissez votre liste d’intégration et obtenez deux approbations.", // fr-review
     "new_carrier.tell_driver": "N’avisez le chauffeur qu’une fois la confirmation de la répartition inscrite dans votre système.", // fr-review
     "ot_remote.no_install": "N’installez aucun logiciel et n’ouvrez aucune règle de pare-feu à partir de ce message.", // fr-review
     "ot_remote.call": "Appelez le fournisseur ou le responsable de l’entretien à l’interne au numéro inscrit dans votre liste d’équipements ou sur le dernier bon de travail.", // fr-review
@@ -1436,7 +1376,7 @@ const fr: Messages = {
     "truck_status_update.check_tracker": "Vérifiez d’abord votre TMS ou votre outil de suivi.", // fr-review
     "truck_status_update.call": "Appelez le chauffeur ou la répartition du transporteur au numéro déjà au dossier.", // fr-review
     "truck_status_update.confirm_load": "Confirmez la position, le scellé et, si le chargement est réfrigéré, la température.", // fr-review
-    "truck_status_update.update_board": "Ne mettez votre tableau à jour qu’après une confirmation verbale sur une ligne que vous connaissez.", // fr-review
+    "truck_status_update.update_board": "Ne mettez votre tableau à jour qu’après une confirmation de vive voix à un numéro que vous connaissez.", // fr-review
     "truck_status_update.keep_email": "Conservez le courriel comme trace, mais ne le considérez pas comme une autorisation.", // fr-review
     "schedule_only.compare": "Comparez la demande au rendez-vous déjà inscrit dans le système.", // fr-review
     "schedule_only.call": "Appelez la réception ou le transporteur au numéro déjà au dossier.", // fr-review
@@ -1468,6 +1408,21 @@ const fr: Messages = {
     "seed.bol_call": "Appelez le destinataire au dossier avant d’accepter un scellé ou un connaissement modifié.", // fr-review
     "seed.call_on_file": "Appelez le numéro déjà au dossier.", // fr-review
   },
+  landing: {
+    intro: "Vérifiez les changements de banque, de quai et de transporteur avant le départ du chargement.", // fr-review
+    how: "Comment ça marche", // fr-review
+    step1: "1. Consignez la demande de changement.", // fr-review
+    step2: "2. Appelez le numéro déjà au dossier.", // fr-review
+    step3: "3. Deux personnes différentes approuvent avec une clé d’accès.", // fr-review
+    figureTitle: "Deux approbations avant le changement de quai", // fr-review
+    figureDesc: "Demande, appel, puis deux approbateurs. Le quai ne change que si les deux approuvent.", // fr-review
+    figureRequest: "Demande", // fr-review
+    figureCall: "Appel", // fr-review
+    figureApprover1: "Approbateur 1", // fr-review
+    figureApprover2: "Approbateur 2", // fr-review
+    figureRelease: "Approuvé", // fr-review
+    figureDock: "Quai", // fr-review
+  },
   publicReceipt: {
     pageTitle: "Reçu de vérification SupplyChek", // fr-review
     approved: {
@@ -1490,7 +1445,7 @@ const fr: Messages = {
     codeHint: "Lisez ce code à votre contact. Il devrait correspondre au sien.", // fr-review
     confirmedByPhone: "Confirmé par téléphone", // fr-review
     approvedBy: "Approuvé par {org}", // fr-review
-    noPasskey: "Non confirmé par empreinte, visage ou NIP", // fr-review
+    noPasskey: "Sans clé d’accès", // fr-review
     passkey: "Clé d’accès", // fr-review
     issued: "Émis le {date}", // fr-review
     receiptId: "Identifiant du reçu", // fr-review
@@ -1499,7 +1454,7 @@ const fr: Messages = {
     loading: "Chargement du reçu…", // fr-review
     notFoundPageTitle: "SupplyChek : reçu introuvable", // fr-review
     notFound: "Reçu introuvable", // fr-review
-    notFoundBody: "Ce lien de vérification est invalide, révoqué ou expiré. Demandez à l’expéditeur un lien de reçu à jour.", // fr-review
+    notFoundBody: "Ce lien est erroné, expiré ou révoqué. Demandez-en un nouveau à l’expéditeur.", // fr-review
     figureLink: "Lien de vérification", // fr-review
     figureToken: "Jeton", // fr-review
     figureIssued: "Reçus émis", // fr-review

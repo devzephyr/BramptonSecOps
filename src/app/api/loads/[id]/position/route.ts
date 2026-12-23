@@ -30,7 +30,7 @@ export async function POST(request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, ["driver", ...MANAGERS])) {
-    return forbidden("Only drivers and managers can post positions.");
+    return forbidden("Only drivers and logistics can share a location.");
   }
   const { id } = await params;
 

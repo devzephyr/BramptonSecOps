@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogDescription, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "@/components/ui/dialog";
 import { QueueClearCompact } from "@/components/plotter/illustrations";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
 import { DriverAvatar } from "@/components/desk/driver-avatar";
@@ -271,8 +271,7 @@ export function FleetDesk() {
             <EmptyMedia>
               <QueueClearCompact />
             </EmptyMedia>
-            <EmptyTitle>{t.empty}</EmptyTitle>
-            <EmptyDescription>{t.noDrivers}</EmptyDescription>
+            <EmptyTitle>{t.noDrivers}</EmptyTitle>
           </EmptyHeader>
         </Empty>
       ) : (

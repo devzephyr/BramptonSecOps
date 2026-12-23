@@ -1,7 +1,7 @@
 {
   "name": "SupplyChek",
   "short_name": "SupplyChek",
-  "description": "Check the request before the dock moves.",
+  "description": "Check payment and dock requests before the load moves.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0a",

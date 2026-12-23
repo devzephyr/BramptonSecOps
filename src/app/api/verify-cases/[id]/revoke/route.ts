@@ -10,7 +10,7 @@ export async function POST(_request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, MANAGERS)) {
-    return forbidden("Only a manager or admin can revoke a case.");
+    return forbidden("Only logistics or an admin can revoke a case.");
   }
 
   const { id } = await params;

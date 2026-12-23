@@ -68,7 +68,7 @@ export async function POST(request: Request, { params }: Params) {
   const { id } = await params;
   const kase = await orgCase(id, user.orgId);
   if (!kase) return notFound();
-  if (kase.revokedAt) return forbidden("This case was revoked; its thread is read-only.");
+  if (kase.revokedAt) return forbidden("This case was revoked. You can't send new messages.");
 
   let body: Record<string, unknown>;
   try {

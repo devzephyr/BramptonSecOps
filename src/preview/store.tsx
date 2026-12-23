@@ -203,7 +203,7 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
         if (submittingDraftRef.current) return null;
         setSubmitError(null);
         if (!draft.contactId) {
-          setSubmitError("Pick a counterparty from the directory first.");
+          setSubmitError("Pick a partner first.");
           return null;
         }
         const needsLoad = Boolean(REQUEST_FIELDS[draft.requestType]?.some((f) =>
@@ -228,7 +228,7 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
           setDraftState((current) => ({ ...current, rawText: "", requested: {}, loadId: "" }));
           return created;
         } catch (err) {
-          setSubmitError(messageOf(err, "Could not submit."));
+          setSubmitError(messageOf(err, "Could not send the request."));
           return null;
         } finally {
           submittingDraftRef.current = false;
@@ -257,7 +257,7 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
         };
         const item = cases.find((entry) => entry.id === id);
         if (!item) return fail("Case not found.");
-        if (role !== "logistics" && role !== "admin") return fail("Only logistics or admin can approve.");
+        if (role !== "logistics" && role !== "admin") return fail("Only logistics or an admin can approve.");
         if (item.createdById === user.id) return fail("The person who opened a case cannot approve it.");
         if (item.approvals.some((approval) => approval.userId === user.id)) {
           return fail("You have already approved this request. A different person must approve it.");
@@ -268,7 +268,7 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
         try {
           await approveWithPasskey(id);
         } catch (error) {
-          return fail(messageOf(error, "Passkey was not completed."));
+          return fail(messageOf(error, "Passkey not confirmed."));
         }
         const updated = await fetchCase(id);
         if (!updated) {
@@ -295,7 +295,7 @@ export function StoreProvider({ user, children }: { user: SessionUser; children:
       },
       passkeyError,
       pushStatus: async (loadId, status) => {
-        if (role !== "driver") return "Only a driver can post status.";
+        if (role !== "driver") return "Only a driver can update a load's status.";
         try {
           await postLoadStatus(loadId, status);
         } catch (err) {

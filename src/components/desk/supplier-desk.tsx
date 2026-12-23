@@ -26,7 +26,6 @@ import { NEW_REQUEST_TYPES, REQUEST_FIELDS, REQUESTS, deskFlags } from "@/previe
 import { MANAGERS } from "@/lib/policy";
 import type { Role } from "@prisma/client";
 import { Input } from "@/components/ui/input";
-import { sha256Hex } from "@/preview/hash";
 import { useDesk } from "@/preview/store";
 import { CasesTable } from "@/components/desk/cases-table";
 
@@ -51,7 +50,6 @@ export function SupplierDesk() {
       }
     : {};
   const [query, setQuery] = useState("");
-  const [noteHash, setNoteHash] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedScenario[]>([]);
@@ -92,21 +90,6 @@ export function SupplierDesk() {
       setScenarioError(err instanceof Error ? err.message : t.saveFailed);
     }
   }
-
-  useEffect(() => {
-    const text = desk.draft.rawText.trim();
-    if (text.length < 8) {
-      setNoteHash("");
-      return;
-    }
-    let live = true;
-    void sha256Hex(text).then((hash) => {
-      if (live) setNoteHash(hash);
-    });
-    return () => {
-      live = false;
-    };
-  }, [desk.draft.rawText]);
 
   useEffect(() => {
     setQuery(selected?.company ?? "");
@@ -338,14 +321,13 @@ export function SupplierDesk() {
                 </SelectPopup>
               </Select>
               <span className="text-xs text-muted-foreground">
-                {selectedLoad ? `${t.dock}: ${selectedLoad.dock || t.notUsed}` : t.pickLoad}
+                {selectedLoad ? `${t.dock}: ${selectedLoad.dock || t.unassigned}` : t.pickLoad}
               </span>
             </div>
           )}
           {changeFields.length > 0 && (
             <fieldset className="flex flex-col gap-2 rounded-lg border p-3">
               <legend className="px-1 text-sm font-medium">{t.requestedChange}</legend>
-              <p className="text-xs text-muted-foreground">{t.requestedChangeHint}</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {changeFields.map((key) => (
                   <div key={key} className="flex flex-col gap-1.5">
@@ -379,12 +361,7 @@ export function SupplierDesk() {
             value={desk.draft.rawText}
             onChange={(event) => desk.setDraft({ rawText: event.target.value })}
           />
-          <div className="flex flex-wrap items-center gap-2" aria-live="polite">
-            <Badge variant={noteHash ? "success" : "outline"}>
-              {noteHash ? `${t.sealed}, sha256 ${noteHash.slice(0, 12)}…${noteHash.slice(-8)}` : t.sealPending}
-            </Badge>
-            <span className="text-xs text-muted-foreground">{t.sealHint}</span>
-          </div>
+          <p className="text-xs text-muted-foreground">{t.sealHint}</p>
           {selected && (
             <Alert variant="info">
               <AlertTitle>{t.phoneOnlyTitle}</AlertTitle>
@@ -421,7 +398,6 @@ export function SupplierDesk() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>{t.yourRequests}</CardTitle>
-            <CardDescription>{t.yourRequestsHint}</CardDescription>
           </CardHeader>
           <CardPanel>
             {mine.length === 0 ? (

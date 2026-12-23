@@ -223,7 +223,6 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
         </div>
         <div className="flex flex-col items-start gap-5">
           <ReceiptPreview />
-          <p className="max-w-sm text-sm text-muted-foreground">{t.receiptCaption}</p>
         </div>
         <p className="text-xs text-muted-foreground">{t.notGov}</p>
       </aside>
@@ -275,7 +274,6 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
                 <form className="flex flex-col gap-4" onSubmit={(event) => void submitSignIn(event)}>
                   <div>
                     <h1 className="font-heading text-2xl font-semibold">{t.signIn}</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">{t.accountHint}</p>
                   </div>
                   {identityFields("si")}
                   <Button type="submit" size="lg" className="w-full" disabled={busy !== null}>

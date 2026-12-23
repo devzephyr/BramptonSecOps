@@ -25,7 +25,7 @@ export async function POST(request: Request, { params }: Params) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, ["driver"])) {
-    return forbidden("Only a driver can post load status events.");
+    return forbidden("Only a driver can update a load's status.");
   }
 
   const { id } = await params;
@@ -153,7 +153,7 @@ export async function POST(request: Request, { params }: Params) {
           role: person.role,
           kind: "load_fifteen_min",
           title: `Load ${load.loadRef}: 15 minutes out`,
-          body: `${user.name} is about 15 minutes from ${load.destination}${load.scheduledDock ? `, ${load.scheduledDock}` : ""}.`,
+          body: `${user.name} is heading to ${load.destination}${load.scheduledDock ? `, ${load.scheduledDock}` : ""}.`,
           href:
             person.role === "receiver"
               ? "/receiver"

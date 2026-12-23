@@ -19,7 +19,7 @@ function s3Client() {
   const accessKeyId = process.env.S3_ACCESS_KEY;
   const secretAccessKey = process.env.S3_SECRET_KEY;
   if (!accessKeyId || !secretAccessKey) {
-    throw new StorageNotConfigured("Evidence storage credentials (S3_ACCESS_KEY / S3_SECRET_KEY) are not configured.");
+    throw new StorageNotConfigured("File storage isn't set up on this server.");
   }
   cachedS3 = new S3Client({
     region: process.env.S3_REGION ?? "auto",
@@ -138,7 +138,7 @@ export async function storeEvidence(key: string, body: Buffer, contentType: stri
     return;
   }
   if (process.env.VERCEL) {
-    throw new StorageNotConfigured("Evidence storage is not configured. Set the S3_* variables for R2.");
+    throw new StorageNotConfigured("File storage isn't set up on this server.");
   }
   await writeLocalEvidence(key, body);
 }
@@ -157,19 +157,19 @@ export async function readEvidence(key: string): Promise<Buffer> {
       const name = errObj?.name ? String(errObj.name) : "";
       const httpStatus = errObj?.$metadata?.httpStatusCode;
       if (error instanceof NoSuchKey || name === "NoSuchKey" || name === "NotFound" || httpStatus === 404) {
-        throw new EvidenceNotFound("Stored file was not found.");
+        throw new EvidenceNotFound("That file is missing.");
       }
       throw error;
     }
   }
   if (process.env.VERCEL) {
-    throw new StorageNotConfigured("Evidence storage is not configured. Set the S3_* variables for R2.");
+    throw new StorageNotConfigured("File storage isn't set up on this server.");
   }
   try {
     return await readFile(localEvidencePath(key));
   } catch (error) {
     const code = typeof error === "object" && error !== null && "code" in error ? String((error as { code: unknown }).code) : "";
-    if (code === "ENOENT") throw new EvidenceNotFound("Stored file was not found.");
+    if (code === "ENOENT") throw new EvidenceNotFound("That file is missing.");
     throw error;
   }
 }

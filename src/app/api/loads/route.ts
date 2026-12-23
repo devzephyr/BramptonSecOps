@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const user = await requireUser();
   if (!user) return unauthorized();
   if (!hasRole(user, ["supplier", ...MANAGERS])) {
-    return forbidden("You cannot create loads with this role.");
+    return forbidden("Your role can't create loads.");
   }
 
   let body: Record<string, unknown>;

@@ -255,7 +255,7 @@ async function publishKeys(userId: string): Promise<void> {
       oneTimePreKeys: oneTime,
     }),
   });
-  if (!res.ok) throw new Error("Could not publish encryption keys.");
+  if (!res.ok) throw new Error("Could not set up messaging on this device.");
 
   const store = storeFor(userId);
   await store.storeSignedPreKey(signed.keyId, signed.keyPair);
@@ -288,7 +288,7 @@ async function fetchBundles(peerUserId: string): Promise<PeerDevice[]> {
     `/api/signal/bundle?userId=${encodeURIComponent(peerUserId)}`,
     { credentials: "include" },
   );
-  if (!res.ok) throw new Error("Peer has no encryption keys yet.");
+  if (!res.ok) throw new Error("That person can't receive messages yet.");
   return ((await res.json()) as { devices: PeerDevice[] }).devices;
 }
 
@@ -308,7 +308,7 @@ export async function ensureSession(
   if (await cipher.hasOpenSession()) return;
   const bundles = await fetchBundles(peerUserId);
   const bundle = bundles.find((row) => row.deviceId === peerDeviceId);
-  if (!bundle) throw new Error("Peer device has no encryption keys.");
+  if (!bundle) throw new Error("That person can't receive messages yet.");
   const device: DeviceType = {
     identityKey: b64decode(bundle.identityKey),
     registrationId: bundle.registrationId,
@@ -340,7 +340,7 @@ export async function encryptForPeers(
     await ensureSession(userId, peer.userId, peer.deviceId);
     const cipher = new SessionCipher(storeFor(userId), addressOf(peer.userId, peer.deviceId));
     const result = await cipher.encrypt(data.slice(0));
-    if (!result.body) throw new Error("Encryption produced no body.");
+    if (!result.body) throw new Error("Could not encrypt the message.");
     out[envelopeId(peer.userId, peer.deviceId)] = { type: result.type, body: btoa(result.body), from };
   }
   return out;
@@ -382,7 +382,7 @@ export async function fingerprintFor(
   peerIdentityKey: string,
 ): Promise<string> {
   const identity = await storeFor(userId).getIdentityKeyPair();
-  if (!identity) throw new Error("No local identity.");
+  if (!identity) throw new Error("Messaging isn't set up on this device.");
   const generator = new FingerprintGenerator(5200);
   return generator.createFor(
     userId,

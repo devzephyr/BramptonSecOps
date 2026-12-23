@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
 import { toastManager } from "@/components/ui/toast";
@@ -135,7 +135,6 @@ export function LoadForm({ onCreated }: { onCreated?: () => void }) {
     <Card>
       <CardHeader>
         <CardTitle>{t.newLoad}</CardTitle>
-        <CardDescription>{t.newLoadHint}</CardDescription>
       </CardHeader>
       <CardPanel>
         <form className="flex flex-col gap-3" onSubmit={(event) => void submit(event)}>

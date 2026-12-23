@@ -1,6 +1,6 @@
 # French to review
 
-134 French strings that a fluent speaker still has to check. The checklist steps come first: people follow them before approving a request, so their meaning matters most.
+190 French strings that a fluent speaker still has to check. The checklist steps come first: people follow them before approving a request, so their meaning matters most.
 
 Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 
@@ -10,7 +10,7 @@ Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 | `stepText.bank_change.find_number` | Find the supplier or customer phone number in your own directory or last paid invoice, not in this message. | Trouvez le numéro de téléphone du fournisseur ou du client dans votre propre répertoire ou sur la dernière facture payée, pas dans ce message. |
 | `stepText.bank_change.call` | Call that number and ask for accounts payable or the manager who handles banking. | Appelez ce numéro et demandez les comptes fournisseurs ou le gestionnaire responsable des opérations bancaires. |
 | `stepText.bank_change.read_back` | Read back only the digits you already have on file and ask whether any change was requested. | Relisez seulement les chiffres que vous avez déjà au dossier et demandez si un changement a été demandé. |
-| `stepText.bank_change.secure_update` | If they confirm a change, have them send updated details through your normal secure channel and require a second manager sign-off before saving. | Si le changement est confirmé, faites envoyer les nouvelles coordonnées par votre canal sécurisé habituel et exigez l’approbation d’un deuxième gestionnaire avant d’enregistrer. |
+| `stepText.bank_change.secure_update` | If they confirm the change, get the new details through your usual secure channel. Have a second manager sign off before you save them. | Si le changement est confirmé, obtenez les nouvelles coordonnées par votre canal sécurisé habituel. Faites approuver par un deuxième gestionnaire avant de les enregistrer. |
 | `stepText.destination_change.hold_driver` | Do not tell the driver to divert yet. | Ne dites pas encore au chauffeur de changer de route. |
 | `stepText.destination_change.call` | Call the shipper or receiver using the number in your TMS or partner list, not in the email. | Appelez l’expéditeur ou le destinataire au numéro inscrit dans votre TMS ou votre liste de partenaires, pas à celui du courriel. |
 | `stepText.destination_change.confirm_dock` | Confirm dock, yard gate, and appointment with whoever runs receiving. | Confirmez le quai, l’entrée de la cour et le rendez-vous avec la personne responsable de la réception. |
@@ -19,12 +19,12 @@ Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 | `stepText.credential_request.no_links` | Do not click links or open attachments from this message. | Ne cliquez sur aucun lien et n’ouvrez aucune pièce jointe de ce message. |
 | `stepText.credential_request.call` | Call your IT help desk or the partner manager using the number already on file. | Appelez votre soutien informatique ou le responsable du partenaire au numéro déjà au dossier. |
 | `stepText.credential_request.ask_sent` | Ask whether they sent any access request today. | Demandez si une demande d’accès a été envoyée de leur part aujourd’hui. |
-| `stepText.credential_request.normal_process` | If access is needed, create it through your normal identity process with a second approver when policy requires. | Si l’accès est nécessaire, créez-le par votre processus habituel de gestion des identités, avec un deuxième approbateur lorsque la politique l’exige. |
+| `stepText.credential_request.normal_process` | If they need access, set it up the usual way, with a second approver if your policy requires one. | Si l’accès est nécessaire, créez-le de la façon habituelle, avec un deuxième approbateur si votre politique l’exige. |
 | `stepText.credential_request.log` | Log what you verified and who approved it. | Consignez ce que vous avez vérifié et qui l’a approuvé. |
 | `stepText.new_carrier.hold_load` | Do not assign the load until the carrier is verified. | N’attribuez pas le chargement tant que le transporteur n’est pas vérifié. |
 | `stepText.new_carrier.call` | Call your regular broker or the customer contact on file. | Appelez votre courtier habituel ou le contact du client au dossier. |
 | `stepText.new_carrier.check_records` | Check insurance, authority, and past loads in your own records. | Vérifiez l’assurance, les permis d’exploitation et les chargements antérieurs dans vos propres dossiers. |
-| `stepText.new_carrier.onboard` | If you must use a new carrier, complete your onboarding checklist and get dual approval. | Si vous devez utiliser un nouveau transporteur, remplissez votre liste de vérification d’intégration et obtenez une double approbation. |
+| `stepText.new_carrier.onboard` | If you must use a new carrier, finish your onboarding checklist and get two approvals. | Si vous devez utiliser un nouveau transporteur, remplissez votre liste d’intégration et obtenez deux approbations. |
 | `stepText.new_carrier.tell_driver` | Tell the driver only after dispatch confirms in your system. | N’avisez le chauffeur qu’une fois la confirmation de la répartition inscrite dans votre système. |
 | `stepText.ot_remote.no_install` | Do not install software or open firewall rules from this message. | N’installez aucun logiciel et n’ouvrez aucune règle de pare-feu à partir de ce message. |
 | `stepText.ot_remote.call` | Call the vendor or internal maintenance lead using the number on your asset list or last work order. | Appelez le fournisseur ou le responsable de l’entretien à l’interne au numéro inscrit dans votre liste d’équipements ou sur le dernier bon de travail. |
@@ -39,7 +39,7 @@ Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 | `stepText.truck_status_update.check_tracker` | Check your TMS or tracker first. | Vérifiez d’abord votre TMS ou votre outil de suivi. |
 | `stepText.truck_status_update.call` | Call the driver or carrier dispatch on the number already on file. | Appelez le chauffeur ou la répartition du transporteur au numéro déjà au dossier. |
 | `stepText.truck_status_update.confirm_load` | Confirm location, seal, and temperature if the load is refrigerated. | Confirmez la position, le scellé et, si le chargement est réfrigéré, la température. |
-| `stepText.truck_status_update.update_board` | Update your board only after verbal confirmation on your known line. | Ne mettez votre tableau à jour qu’après une confirmation verbale sur une ligne que vous connaissez. |
+| `stepText.truck_status_update.update_board` | Update your board only after someone confirms on a number you know. | Ne mettez votre tableau à jour qu’après une confirmation de vive voix à un numéro que vous connaissez. |
 | `stepText.truck_status_update.keep_email` | Keep the email as a record but do not treat it as authorization. | Conservez le courriel comme trace, mais ne le considérez pas comme une autorisation. |
 | `stepText.schedule_only.compare` | Compare the request to your existing appointment in the system. | Comparez la demande au rendez-vous déjà inscrit dans le système. |
 | `stepText.schedule_only.call` | Call receiving or the carrier on the number already on file. | Appelez la réception ou le transporteur au numéro déjà au dossier. |
@@ -49,7 +49,7 @@ Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 | `stepText.bol_pod_alter.hold_documents` | Do not accept altered documents until verified. | N’acceptez aucun document modifié avant de l’avoir vérifié. |
 | `stepText.bol_pod_alter.call` | Call the shipper and receiver using numbers on the original BOL or your directory. | Appelez l’expéditeur et le destinataire aux numéros inscrits sur le connaissement original ou dans votre répertoire. |
 | `stepText.bol_pod_alter.compare` | Compare seal, piece count, and temperature readings with driver notes. | Comparez le scellé, le nombre de pièces et les relevés de température aux notes du chauffeur. |
-| `stepText.bol_pod_alter.reissue` | If a correction is legitimate, have the partner reissue through your document portal or fax on file. | Si une correction est légitime, demandez au partenaire de produire un nouveau document par votre portail documentaire ou au numéro de télécopieur au dossier. |
+| `stepText.bol_pod_alter.reissue` | If the correction is legitimate, have the partner reissue it through your document portal or the fax number on file. | Si une correction est légitime, demandez au partenaire de produire un nouveau document par votre portail documentaire ou au numéro de télécopieur au dossier. |
 | `stepText.bol_pod_alter.attach` | Scan and attach the verified version to the load file. | Numérisez la version vérifiée et joignez-la au dossier du chargement. |
 | `stepText.seed.bank_call` | Call the number already on file. Do not use a number written in the message. | Appelez le numéro déjà au dossier. N’utilisez pas un numéro écrit dans le message. |
 | `stepText.seed.bank_read_back` | Read back the institution, transit, and account. Ask them to confirm the old account ending. | Relisez l’institution, le transit et le compte. Demandez de confirmer les derniers chiffres de l’ancien compte. |
@@ -89,7 +89,7 @@ Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 | `publicReceipt.codeHint` | Read this code to your contact. It should match theirs. | Lisez ce code à votre contact. Il devrait correspondre au sien. |
 | `publicReceipt.confirmedByPhone` | Confirmed by phone | Confirmé par téléphone |
 | `publicReceipt.approvedBy` | Approved by {org} | Approuvé par {org} |
-| `publicReceipt.noPasskey` | Not confirmed with fingerprint, face or PIN | Non confirmé par empreinte, visage ou NIP |
+| `publicReceipt.noPasskey` | No passkey | Sans clé d’accès |
 | `publicReceipt.passkey` | Passkey | Clé d’accès |
 | `publicReceipt.issued` | Issued {date} | Émis le {date} |
 | `publicReceipt.receiptId` | Receipt ID | Identifiant du reçu |
@@ -98,7 +98,7 @@ Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 | `publicReceipt.loading` | Loading receipt… | Chargement du reçu… |
 | `publicReceipt.notFoundPageTitle` | SupplyChek: receipt not found | SupplyChek : reçu introuvable |
 | `publicReceipt.notFound` | Receipt not found | Reçu introuvable |
-| `publicReceipt.notFoundBody` | This verification link is invalid, revoked, or has expired. Ask the sender for a current receipt link. | Ce lien de vérification est invalide, révoqué ou expiré. Demandez à l’expéditeur un lien de reçu à jour. |
+| `publicReceipt.notFoundBody` | This link is wrong, expired or revoked. Ask the sender for a new one. | Ce lien est erroné, expiré ou révoqué. Demandez-en un nouveau à l’expéditeur. |
 | `publicReceipt.figureLink` | Verification link | Lien de vérification |
 | `publicReceipt.figureToken` | Token | Jeton |
 | `publicReceipt.figureIssued` | Issued receipts | Reçus émis |
@@ -108,9 +108,13 @@ Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 | `publicReceipt.fields.account` | Account number | Numéro de compte |
 | `publicReceipt.fields.seal` | Seal number | Numéro de scellé |
 | `publicReceipt.fields.access` | Access | Accès |
+| `place` | Food and cold-chain logistics | Logistique alimentaire et chaîne du froid |
 | `onFile` | On file | Au dossier |
 | `matches` | Supporting documents attached | Pièces justificatives jointes |
 | `notGov` | SupplyChek is a private service, not a government agency. | SupplyChek est un service privé, pas un organisme gouvernemental. |
+| `dual` | High-risk changes need two different people to approve. | Les changements à risque doivent être approuvés par deux personnes différentes. |
+| `firstTimeHint` | Get your enrollment code from your admin. | Demandez votre code d’inscription à votre admin. |
+| `orgReadyBody` | Save this code. It won't be shown again. Then create your passkey. | Conservez ce code. Il ne sera plus affiché. Créez ensuite votre clé d’accès. |
 | `receiptTitle` | Verification receipt | Reçu de vérification |
 | `supplier` | Supplier | Fournisseur |
 | `logistics` | Logistics | Logistique |
@@ -118,19 +122,71 @@ Leave anything in braces, such as `{date}`, as it is. The app fills it in.
 | `driver` | Driver | Chauffeur |
 | `receiver` | Receiver | Réception |
 | `admin` | Admin | Administration |
+| `passkeyStopped` | Passkey not confirmed | Clé d’accès non confirmée |
 | `carrier` | Carrier | Transporteur |
 | `print` | Print | Imprimer |
+| `holdCall` | Finish every step and write who you spoke with. | Terminez chaque étape et inscrivez à qui vous avez parlé. |
+| `noCredentials` | No passkeys yet. Issue a code to set one up. | Aucune clé d’accès. Émettez un code pour en créer une. |
+| `revokeConfirm` | Remove this passkey? It can't be used to sign in again. | Retirer cette clé d’accès? Elle ne permettra plus de se connecter. |
+| `newOrgHint` | You'll be the admin. | Vous en serez l’admin. |
 | `orgLabel` | Organization | Organisation |
 | `who` | Partner | Partenaire |
 | `dock` | Dock | Quai |
+| `savedScenarios` | Shared with your team. | Partagés avec votre équipe. |
+| `sealedNoteHint` | Use your own words. Don't paste the email. | Utilisez vos propres mots. Ne collez pas le courriel. |
+| `emptyInventory` | No inventory yet. | Aucun inventaire pour l’instant. |
+| `messagesHint` | Only people on this case can read these. | Seules les personnes de ce dossier peuvent lire ces messages. |
+| `lockedMessage` | Can't open this message here. It was sent before this device was set up, or to another device. | Impossible d’ouvrir ce message ici. Il a été envoyé avant la configuration de cet appareil, ou vers un autre appareil. |
+| `resetKeysConfirm` | Earlier messages won't open here anymore. | Les messages précédents ne s’ouvriront plus ici. |
+| `directoryHint` | Never use a phone number that came with a request. | N’utilisez jamais un numéro de téléphone reçu avec une demande. |
 | `yes` | Yes | Oui |
 | `no` | No | Non |
+| `noPartnerPageBody` | Waiting for approval. | En attente d’approbation. |
+| `serverDown` | SupplyChek is unavailable | SupplyChek n’est pas disponible |
+| `serverDownBody` | Try again in a moment. | Réessayez dans un instant. |
+| `passkeyCreated` | Passkey created. | Clé d’accès créée. |
+| `sealHint` | You can't edit a request after sending it. | Une demande envoyée ne peut plus être modifiée. |
+| `phoneOnlyBody` | Call the number on file, not one from the message: | Appelez le numéro au dossier, pas celui du message : |
+| `emptyDirectory` | No partners yet | Aucun partenaire pour l’instant |
+| `emptyDirectorySupplier` | Ask logistics to add one. | Demandez à la logistique d’en ajouter un. |
+| `emptyDirectoryManager` | Add a company, using a phone number you already trust. | Ajoutez une entreprise, avec un numéro auquel vous faites déjà confiance. |
+| `hashMismatchBody` | Don't approve it. Ask the sender to submit it again. | Ne l’approuvez pas. Demandez à l’expéditeur de la soumettre de nouveau. |
 | `approvalProgress` | 0 of 1 approval<br>1 of 1 approval<br>0 of 2 approvals<br>1 of 2 approvals<br>2 of 2 approvals | 0 approbation sur 1<br>1 approbation sur 1<br>0 approbation sur 2<br>1 approbation sur 2<br>2 approbations sur 2 |
+| `ceremonyHint` | You are approving exactly what is shown here. Any later change cancels your approval. | Vous approuvez exactement ce qui est affiché ici. Toute modification ultérieure annule votre approbation. |
+| `jevTitle` | Suggested automatically | Suggestions automatiques |
+| `secondSignerNeeded` | A different logistics approver must approve next. | Un autre approbateur de la logistique doit maintenant approuver. |
+| `deliveredBody` | Hand the paperwork to receiving. | Remettez les documents à la réception. |
+| `tripHint` | Keep this page open while you drive. Logistics and the receiver can see where the load is. | Gardez cette page ouverte pendant le trajet. La logistique et la réception voient où se trouve le chargement. |
+| `newRequestHint` | You can't approve a request you log yourself. | Vous ne pouvez pas approuver une demande que vous consignez vous-même. |
 | `destination` | Destination | Destination |
+| `noDrivers` | No drivers yet. Add one in the Team tab. | Aucun chauffeur pour l’instant. Ajoutez-en un dans l’onglet Équipe. |
 | `requestedChange` | Requested change | Changement demandé |
+| `hosRule` | Take a 30-minute break after 8 hours of driving. | Prenez une pause de 30 minutes après 8 heures de conduite. |
+| `dutyLogHint` | Entries can't be edited. To fix a mistake, add a note. | Les entrées ne peuvent pas être modifiées. Pour corriger une erreur, ajoutez une note. |
+| `chainIntact` | No entries altered | Aucune entrée modifiée |
+| `trailHint` | Solid: actual route. Dashed: planned route. | Ligne pleine : trajet réel. Pointillés : itinéraire prévu. |
 | `referenceCode` | Reference code | Code de référence |
+| `referenceHint` | Compare it with the other approver or the partner by phone. | Comparez-le par téléphone avec l’autre approbateur ou le partenaire. |
 | `technicalDetails` | Technical details | Détails techniques |
 | `fullFingerprint` | Full fingerprint of the request (SHA-256) | Empreinte complète de la demande (SHA-256) |
+| `youApprovedBody` | Waiting for a different approver. | En attente d’un autre approbateur. |
+| `callRecordLocked` | Locked. This request already has an approval. | Verrouillé. Cette demande a déjà une approbation. |
+| `noTemplates` | No templates yet. | Aucun modèle pour l’instant. |
+| `noRequestsYet` | No requests yet. | Aucune demande pour l’instant. |
+| `loggedRequest` | Request as logged | Demande telle que consignée |
+| `landing.intro` | Check bank, dock and carrier changes before the load moves. | Vérifiez les changements de banque, de quai et de transporteur avant le départ du chargement. |
+| `landing.how` | How it works | Comment ça marche |
+| `landing.step1` | 1. Log the change request. | 1. Consignez la demande de changement. |
+| `landing.step2` | 2. Call the number already on file. | 2. Appelez le numéro déjà au dossier. |
+| `landing.step3` | 3. Two different people approve with a passkey. | 3. Deux personnes différentes approuvent avec une clé d’accès. |
+| `landing.figureTitle` | Two approvals before the dock changes | Deux approbations avant le changement de quai |
+| `landing.figureDesc` | Request, call, then two approvers. The dock changes only when both approve. | Demande, appel, puis deux approbateurs. Le quai ne change que si les deux approuvent. |
+| `landing.figureRequest` | Request | Demande |
+| `landing.figureCall` | Call | Appel |
+| `landing.figureApprover1` | Approver 1 | Approbateur 1 |
+| `landing.figureApprover2` | Approver 2 | Approbateur 2 |
+| `landing.figureRelease` | Approved | Approuvé |
+| `landing.figureDock` | Dock | Quai |
 | `requestType.bank_change` | Bank change | Changement bancaire |
 | `requestType.destination_change` | Destination change | Changement de destination |
 | `requestType.credential_request` | Access request | Demande d’accès |

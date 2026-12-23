@@ -1,8 +1,8 @@
 "use client";
 
-import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { QueueClearCompact } from "@/components/plotter/illustrations";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { CaseCeremony } from "@/components/desk/case-ceremony";
@@ -45,7 +45,6 @@ export function LogisticsDesk() {
         <Card>
           <CardHeader>
             <CardTitle>{t.requests}</CardTitle>
-            <CardDescription>{t.dual}</CardDescription>
           </CardHeader>
           <CardPanel>
             {!desk.ready ? (
@@ -60,8 +59,7 @@ export function LogisticsDesk() {
                   <EmptyMedia>
                     <QueueClearCompact />
                   </EmptyMedia>
-                  <EmptyTitle>{t.empty}</EmptyTitle>
-                  <EmptyDescription>{t.emptyManager}</EmptyDescription>
+                  <EmptyTitle>{t.noRequestsYet}</EmptyTitle>
                 </EmptyHeader>
               </Empty>
             ) : (
