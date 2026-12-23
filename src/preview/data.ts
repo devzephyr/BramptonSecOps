@@ -1,4 +1,5 @@
 import { flagKey, type FlagView } from "@/lib/flags";
+import type { StepCode } from "@/lib/oob-steps";
 export type Role = "supplier" | "driver" | "receiver" | "admin" | "logistics" | "warehouse";
 export type DeskCase = {
   id: string;
@@ -18,6 +19,7 @@ export type DeskCase = {
   createdAt?: string;
   /** A supporting document was uploaded to the case. */
   matchesUploaded?: boolean;
+  /** Step codes; text only when a saved step matches no code. */
   oobSteps: string[];
   oobDone: boolean[];
   oobNote: string;
@@ -85,55 +87,55 @@ export const REQUESTS: { id: string; dual: boolean; en: string; fr: string }[] =
       id: "bank_change",
       dual: true,
       en: "Bank change",
-      fr: "Changement bancaire",
+      fr: "Changement bancaire", // fr-review
     },
     {
       id: "destination_change",
       dual: true,
       en: "Destination change",
-      fr: "Changement de destination",
+      fr: "Changement de destination", // fr-review
     },
     {
       id: "credential_request",
       dual: true,
       en: "Access request",
-      fr: "Demande d'accès",
+      fr: "Demande d'accès", // fr-review
     },
     {
       id: "new_carrier",
       dual: true,
       en: "New carrier",
-      fr: "Nouveau transporteur",
+      fr: "Nouveau transporteur", // fr-review
     },
     {
       id: "ot_remote",
       dual: false,
       en: "Plant remote access",
-      fr: "Accès à distance à l'usine",
+      fr: "Accès à distance à l'usine", // fr-review
     },
     {
       id: "first_order_credit",
       dual: false,
       en: "First-order credit",
-      fr: "Crédit de première commande",
+      fr: "Crédit de première commande", // fr-review
     },
     {
       id: "truck_status_update",
       dual: false,
       en: "Truck status",
-      fr: "État du camion",
+      fr: "État du camion", // fr-review
     },
     {
       id: "schedule_only",
       dual: false,
       en: "Schedule only",
-      fr: "Horaire seulement",
+      fr: "Horaire seulement", // fr-review
     },
     {
       id: "bol_pod_alter",
       dual: false,
       en: "Bill or seal change",
-      fr: "Changement de connaissement ou de scellé",
+      fr: "Changement de connaissement ou de scellé", // fr-review
     },
   ];
 
@@ -148,45 +150,45 @@ export const REQUEST_FIELDS: Record<string, ("institution" | "transit" | "accoun
   bol_pod_alter: ["seal"],
 };
 
-const OOB: Record<string, string[]> = {
+const OOB: Record<string, StepCode[]> = {
   bank_change: [
-    "Call the number already on file. Do not use a number written in the message.",
-    "Read back the institution, transit, and account. Ask them to confirm the old account ending.",
-    "Write the name of the person you spoke with.",
+    "seed.bank_call",
+    "seed.bank_read_back",
+    "seed.bank_who",
   ],
   destination_change: [
-    "Call the planner on file, not the number in the message.",
-    "Confirm the dock door and the seal that should still be on the trailer.",
-    "Write who confirmed the stop.",
+    "seed.dock_call",
+    "seed.dock_confirm",
+    "seed.dock_who",
   ],
   credential_request: [
-    "Call the person on file and ask if they sent an access request.",
-    "Do not open the link in the message.",
-    "Write who you spoke with.",
+    "seed.access_call",
+    "seed.access_no_link",
+    "seed.access_who",
   ],
   new_carrier: [
-    "Call the shipper on file and ask which carrier is booked.",
-    "Check the carrier name against the directory.",
-    "Write who confirmed the truck.",
+    "seed.carrier_call",
+    "seed.carrier_check",
+    "seed.carrier_who",
   ],
   ot_remote: [
-    "Call the plant lead on file before anyone shares a remote session.",
-    "Confirm the work window and which machine.",
+    "seed.ot_call",
+    "seed.ot_window",
   ],
   first_order_credit: [
-    "Call the sales contact on file before extending credit.",
+    "seed.credit_call",
   ],
   truck_status_update: [
-    "Match the load number to the board before you act on a status note.",
+    "seed.status_match",
   ],
-  schedule_only: ["Check the appointment against the dock calendar."],
+  schedule_only: ["seed.schedule_check"],
   bol_pod_alter: [
-    "Call the receiver on file before accepting a changed seal or bill.",
+    "seed.bol_call",
   ],
 };
 
-export function stepsFor(requestType: string): string[] {
-  return OOB[requestType] ?? ["Call the number already on file."];
+export function stepsFor(requestType: string): StepCode[] {
+  return OOB[requestType] ?? ["seed.call_on_file"];
 }
 
 export function isDual(requestType: string): boolean {

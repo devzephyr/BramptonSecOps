@@ -3,6 +3,7 @@
 import type { DutyStatusName, HosSummary } from "@/lib/hos";
 import type { DocTypeName } from "@/lib/policy";
 import { toFlagView } from "@/lib/flags";
+import { toStep } from "@/lib/oob-steps";
 import { cleanCommodity, formatSetpoint } from "@/lib/normalize";
 import {
   startAuthentication,
@@ -774,7 +775,7 @@ function jevLabels(value: unknown): string[] {
 }
 
 export function mapApiCase(row: ApiCase): DeskCase {
-  const steps = stringList(row.oobSteps);
+  const steps = stringList(row.oobSteps).map(toStep);
   const done = Array.isArray(row.oobAck?.steps)
     ? (row.oobAck.steps as unknown[]).map(Boolean)
     : steps.map(() => false);

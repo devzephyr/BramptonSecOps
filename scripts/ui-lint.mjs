@@ -1,5 +1,5 @@
 // Checks the UI rules that a pattern can catch. Run: node scripts/ui-lint.mjs
-// Scope: app code under src/, index.html, and the playbook steps the app shows.
+// Scope: app code under src/, index.html, and the playbooks.
 // src/components/ui holds the shared primitives (button and badge themes,
 // overlays) and is left to its own rules.
 import { readdir, readFile } from "node:fs/promises";

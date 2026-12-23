@@ -330,9 +330,11 @@ export function TwoPersonReleaseDiagram({
 export function ReceiptUnverifiedDiagram({
   className,
   decorative = true,
+  labels,
 }: {
   className?: string;
   decorative?: boolean;
+  labels: { link: string; token: string; issued: string; noMatch: string };
 }): React.ReactElement {
   return (
     <svg
@@ -397,7 +399,7 @@ export function ReceiptUnverifiedDiagram({
           opacity={0.5}
           textAnchor="middle"
         >
-          Verification link
+          {labels.link}
         </text>
       </g>
       <g
@@ -408,7 +410,7 @@ export function ReceiptUnverifiedDiagram({
         opacity={0.72}
       >
         <text x="288" y="120" textAnchor="middle">
-          Token
+          {labels.token}
         </text>
         <text x="136" y="262" textAnchor="middle">
           R-1
@@ -423,10 +425,10 @@ export function ReceiptUnverifiedDiagram({
           R-5
         </text>
         <text x="108" y="218">
-          Issued receipts
+          {labels.issued}
         </text>
         <text x="280" y="372" textAnchor="middle">
-          0 matches
+          {labels.noMatch}
         </text>
       </g>
     </svg>

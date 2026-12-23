@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import type { StepCode } from "@/lib/oob-steps";
 
 export type Playbook = {
   title: string;
   dualControl: boolean;
   summary: string;
   redFlagPatterns: string[];
-  oobSteps: string[];
+  /** Step codes; the words are in i18n (`stepText`). */
+  oobSteps: StepCode[];
   doNot: string[];
 };
 

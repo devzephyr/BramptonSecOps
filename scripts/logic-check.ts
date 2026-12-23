@@ -77,6 +77,21 @@ async function main() {
   assert.deepEqual(toFlagView("something new"), { code: "OTHER", params: {}, text: "something new" });
   assert.equal(referenceCode("26e16a94fe7bbfcf9cf0e1aee8105490d0eb44c16e20b06fe3628667eb2101b0"), "26E1-6A94-FE7B");
 
+  // Checklists: the playbooks hold codes, and every sentence older cases saved maps back to one.
+  const { isStepCode, STEP_CODES, toStep } = await import("../src/lib/oob-steps");
+  const { playbooks } = await import("../src/lib/playbooks");
+  const used = Object.values(playbooks().requestTypes).flatMap((book) => book.oobSteps);
+  assert.ok(used.length > 0 && used.every(isStepCode));
+  assert.equal(new Set(used).size, used.length, "a step code is used twice");
+  assert.ok(STEP_CODES.every((code) => toStep(code) === code));
+  assert.equal(toStep("Stop. Do not change anything in your payment system."), "bank_change.stop");
+  assert.equal(toStep("Write who confirmed the stop."), "seed.dock_who");
+  assert.equal(
+    toStep("Call trade references using numbers you look up\u2014not numbers in the application."),
+    "first_order_credit.call_references",
+  );
+  assert.equal(toStep("A step nobody wrote"), "A step nobody wrote");
+
   const { fieldsForRequestType, isLoadAffectingType, loadUpdateFromRequested } = await import("../src/lib/loads");
   assert.equal(isLoadAffectingType("destination_change"), true);
   assert.equal(isLoadAffectingType("bol_pod_alter"), true);

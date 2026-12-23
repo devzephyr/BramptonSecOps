@@ -23,7 +23,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
-import { caseStatusTitle, fieldTitle, flagTitle, jevTitle, roleTitle, useI18n } from "@/lib/i18n";
+import { caseStatusTitle, fieldTitle, flagTitle, jevTitle, roleTitle, stepTitle, useI18n } from "@/lib/i18n";
 import { flagKey, REMINDER_CODES } from "@/lib/flags";
 import { referenceCode } from "@/lib/reference";
 import { requestTitle } from "@/preview/data";
@@ -307,7 +307,7 @@ export function CaseCeremony({ onBack }: { onBack?: () => void }) {
                     disabled={saving || callLocked}
                     onCheckedChange={() => void save({ index })}
                   />
-                  <span>{step}</span>
+                  <span>{stepTitle(step, t)}</span>
                 </label>
               ))}
             </CheckboxGroup>
