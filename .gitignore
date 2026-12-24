@@ -42,3 +42,10 @@ next-env.d.ts
 
 # local evidence storage (uploaded documents and photos in dev)
 /data/
+
+# Local AI tool files
+.claude/
+.agents/
+CLAUDE.md
+AGENTS.md
+skills-lock.json
